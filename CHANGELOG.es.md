@@ -18,10 +18,14 @@ Este archivo documenta los cambios relevantes de SourceRudder.
   `Retry-After` recibido; Exa informa el rate limit dentro de un HTTP 200) y
   se informa en `warnings`. La lista de proveedores la configura el operador
   con `-web-providers` / `WEB_PROVIDERS` (por defecto `searxng,keenable,exa`,
-  cada entrada removible). Con los proveedores hosted habilitados, cada query
-  de `search_web` se envía a esos servicios de terceros. `strategy="searxng"`,
-  el caché, el set de resultados guardado y la paginación lazy de SearXNG no
-  cambian, y ninguna otra herramienta cambia su comportamiento.
+  cada entrada removible; los nombres duplicados se ignoran y una lista sin
+  ningún proveedor válido se registra en el log al arrancar y vuelve al
+  default). Con los proveedores hosted habilitados, cada query de
+  `search_web` se envía a esos servicios de terceros. Una respuesta combinada
+  en la que algún proveedor habilitado falló o fue salteado no se cachea,
+  así sus resultados vuelven apenas se recupera. `strategy="searxng"`, el set
+  de resultados guardado y la paginación lazy de SearXNG no cambian, y
+  ninguna otra herramienta cambia su comportamiento.
 
 - El `outputSchema` compartido de búsqueda declara los campos opcionales
   `publishedAt`, `engine` y `author`, para que codemode y otros clientes

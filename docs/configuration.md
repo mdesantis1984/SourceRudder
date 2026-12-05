@@ -20,7 +20,7 @@ Keep secrets out of command arguments in deployed environments. `SOURCERUDDER_AU
 | `-transport` | `stdio` | `stdio` or `http`; another value stops startup. |
 | `-http-addr` | `:8080` | HTTP listen address. |
 | `-searxng-url` | `SEARXNG_URL` or `http://localhost:8888` | Local SearXNG endpoint. |
-| `-web-providers` | `WEB_PROVIDERS` or `searxng,keenable,exa` | Comma-separated `search_web` providers; each entry (including `searxng`) can be removed. `keenable` and `exa` are keyless hosted services queried concurrently with SearXNG and merged into one result list; when enabled, every `search_web` query is sent to those third-party services outside the LAN. A failing or rate-limited provider is skipped for a 60 s cool-down (or the upstream `Retry-After`) and reported in `warnings`. No API key is read. |
+| `-web-providers` | `WEB_PROVIDERS` or `searxng,keenable,exa` | Comma-separated `search_web` providers; each entry (including `searxng`) can be removed. `keenable` and `exa` are keyless hosted services queried concurrently with SearXNG and merged into one result list; when enabled, every `search_web` query is sent to those third-party services outside the LAN. A failing or rate-limited provider is skipped for a 60 s cool-down (or the upstream `Retry-After`) and reported in `warnings`. Duplicate names are ignored; a list with no valid provider is logged at startup and falls back to the default `searxng,keenable,exa`. No API key is read. |
 | `-cache-ttl` | `300` | In-process cache TTL in seconds. |
 | `-fetch-timeout-ms` | `FETCH_TIMEOUT_MS` or `30000` | Fetch timeout in milliseconds. |
 | `-auth-key` | empty | Overrides `SOURCERUDDER_AUTH_KEY`. |
@@ -36,7 +36,7 @@ Keep secrets out of command arguments in deployed environments. `SOURCERUDDER_AU
 | `SOURCERUDDER_AUTH_KEY` | empty | Credential for HTTP `/mcp` and `/metrics`. An empty key fails closed: every protected request is rejected. |
 | `SOURCERUDDER_PORT` | `8080` in Compose | Loopback host port published by Compose. It does not replace `-http-addr`. |
 | `SEARXNG_URL` | `http://localhost:8888` | SearXNG backend URL. |
-| `WEB_PROVIDERS` | `searxng,keenable,exa` | `search_web` provider list; `-web-providers` wins when set. Enabled hosted providers (`keenable`, `exa`) receive every `search_web` query. |
+| `WEB_PROVIDERS` | `searxng,keenable,exa` | `search_web` provider list; `-web-providers` wins when set. Enabled hosted providers (`keenable`, `exa`) receive every `search_web` query. Duplicate names are ignored; an empty or all-invalid list falls back to the default. |
 | `FETCH_USER_AGENT` | Desktop Chrome User-Agent (`fetch.DefaultUserAgent`) | Fetch User-Agent. Many sites reject self-identified bot agents; an explicit value is used unchanged. |
 | `FETCH_TIMEOUT_MS` | `30000` | Fetch timeout; `-fetch-timeout-ms` wins when positive. |
 | `FETCH_MAX_REDIRECTS` | `5` | Maximum validated redirects. |
