@@ -189,6 +189,7 @@ Consulta [Configuración](docs/configuration.es.md#sets-de-resultados-y-paginaci
 | `SOURCERUDDER_AUTH_KEY` | Secreto requerido para autenticar MCP HTTP y métricas. |
 | `SOURCERUDDER_PORT` | Puerto del host para Compose; el default es `8080`. |
 | `SEARXNG_URL` | Endpoint de SearXNG; default `http://localhost:8888`. |
+| `WEB_PROVIDERS` | Proveedores de `search_web`, separados por coma; el default es `searxng,keenable,exa` y cada entrada se puede quitar. `keenable` y `exa` son servicios hosted sin API key consultados en paralelo con SearXNG: al habilitarlos, cada query de `search_web` se envía a esos servicios de terceros. No se lee ninguna API key para ellos. |
 | `LOCAL_INDEX_PATH` | Corpus local de solo lectura opcional. |
 | `FETCH_USER_AGENT`, `FETCH_TIMEOUT_MS`, `FETCH_MAX_REDIRECTS`, `FETCH_MAX_ATTEMPTS` | Controles del fetcher. |
 

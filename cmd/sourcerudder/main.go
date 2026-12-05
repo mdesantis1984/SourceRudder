@@ -36,6 +36,10 @@ var (
 	redditBaseURL   = flag.String("reddit-base-url", envDefault("REDDIT_BASE_URL", ""), "Deprecated no-op; search_reddit uses SearXNG")
 	localIndexPath  = flag.String("local-index-path", "", "Read-only local index corpus path (env: LOCAL_INDEX_PATH)")
 
+	// Keyless hosted web-search providers queried concurrently with SearXNG
+	// by search_web. No API key is read for any of them.
+	webProviders = flag.String("web-providers", envDefault("WEB_PROVIDERS", "searxng,keenable,exa"), "Comma-separated search_web providers: searxng, keenable, exa; each can be removed and duplicate names are ignored; a list with no valid provider falls back to the default searxng,keenable,exa; search_web sends the query to every enabled third-party service (env: WEB_PROVIDERS)")
+
 	// Result-set store: every search keeps its full result list server-side
 	// so callers can page it with cursor/nextCursor.
 	resultSetTTL        = flag.Int("result-set-ttl", envInt("RESULT_SET_TTL", 900), "Seconds a stored result set stays pageable (env: RESULT_SET_TTL)")
@@ -195,6 +199,23 @@ func resolveAuthKey(flagValue string) string {
 	return strings.TrimSpace(raw)
 }
 
+// resolveWebProviders parses the -web-providers / WEB_PROVIDERS list.
+// Unknown names are logged and ignored; when nothing valid is left (for
+// example "," or only typos) it logs that and falls back to the default
+// searxng,keenable,exa instead of silently answering every search_web call
+// with an empty response.
+func resolveWebProviders(list string) (bool, []connectors.WebProvider) {
+	searxngEnabled, providers, unknown := connectors.BuildWebProviders(list)
+	for _, name := range unknown {
+		log.Printf("[main] unknown web provider %q in -web-providers / WEB_PROVIDERS; ignored", name)
+	}
+	if !searxngEnabled && len(providers) == 0 {
+		log.Printf("[main] -web-providers / WEB_PROVIDERS %q enables no provider; falling back to the default searxng,keenable,exa", list)
+		searxngEnabled, providers, _ = connectors.BuildWebProviders("searxng,keenable,exa")
+	}
+	return searxngEnabled, providers
+}
+
 func main() {
 	flag.Parse()
 	log.SetFlags(log.LstdFlags | log.Lshortfile)
@@ -218,7 +239,11 @@ func main() {
 	cm := search.NewConnectorManager(cacheSvc)
 	planner := search.NewPlanner()
 	webConnector := connectors.NewWebConnector(*searxngURL, cacheSvc)
-	cm.Register(webConnector)
+	searxngEnabled, hostedProviders := resolveWebProviders(*webProviders)
+	// search_web fans out to SearXNG plus the hosted providers; every other
+	// SearXNG-backed tool (including search_doc_oficial via the plain
+	// webConnector below) keeps its previous behavior.
+	cm.Register(connectors.NewFanoutWebConnector(webConnector, searxngEnabled, hostedProviders...))
 	cm.Register(connectors.NewOfficialDocsConnector(webConnector))
 	cm.Register(connectors.NewGitHubConnector("", cacheSvc))
 	cm.Register(connectors.NewStackOverflowConnector(cacheSvc))

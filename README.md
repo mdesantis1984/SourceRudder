@@ -186,6 +186,7 @@ See [Configuration](docs/configuration.md#result-sets-and-paging) and the
 | `SOURCERUDDER_AUTH_KEY` | Required secret for HTTP MCP and metrics authentication. |
 | `SOURCERUDDER_PORT` | Compose host port; defaults to `8080`. |
 | `SEARXNG_URL` | SearXNG endpoint; defaults to `http://localhost:8888`. |
+| `WEB_PROVIDERS` | `search_web` providers, comma-separated; defaults to `searxng,keenable,exa` and each entry can be removed. `keenable` and `exa` are keyless hosted services queried concurrently with SearXNG: when enabled, every `search_web` query is sent to those third-party services. No API key is read for them. |
 | `LOCAL_INDEX_PATH` | Optional read-only local-index corpus. |
 | `FETCH_USER_AGENT`, `FETCH_TIMEOUT_MS`, `FETCH_MAX_REDIRECTS`, `FETCH_MAX_ATTEMPTS` | Fetcher controls. |
 

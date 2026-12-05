@@ -8,6 +8,25 @@ Este archivo documenta los cambios relevantes de SourceRudder.
 
 ### Añadido
 
+- `search_web` hace fan-out: consulta en paralelo SearXNG y los proveedores
+  hosted sin API key habilitados (Keenable y el MCP hosted de Exa) y combina
+  las respuestas — intercaladas para que ningún proveedor llene solo el tope,
+  deduplicadas por URL canónica, con el proveedor de cada ítem en `source` y
+  los proveedores que contribuyeron en `sourcesUsed`. Es un fan-out, no una
+  cadena de fallback: un proveedor caído, lento o con rate limit nunca falla
+  ni demora la llamada; se saltea durante un cool-down de 60 s (o el
+  `Retry-After` recibido; Exa informa el rate limit dentro de un HTTP 200) y
+  se informa en `warnings`. La lista de proveedores la configura el operador
+  con `-web-providers` / `WEB_PROVIDERS` (por defecto `searxng,keenable,exa`,
+  cada entrada removible; los nombres duplicados se ignoran y una lista sin
+  ningún proveedor válido se registra en el log al arrancar y vuelve al
+  default). Con los proveedores hosted habilitados, cada query de
+  `search_web` se envía a esos servicios de terceros. Una respuesta combinada
+  en la que algún proveedor habilitado falló o fue salteado no se cachea,
+  así sus resultados vuelven apenas se recupera. `strategy="searxng"`, el set
+  de resultados guardado y la paginación lazy de SearXNG no cambian, y
+  ninguna otra herramienta cambia su comportamiento.
+
 - El `outputSchema` compartido de búsqueda declara los campos opcionales
   `publishedAt`, `engine` y `author`, para que codemode y otros clientes
   TypeScript vean en sus tipos la fecha, el motor y el canal o autor.

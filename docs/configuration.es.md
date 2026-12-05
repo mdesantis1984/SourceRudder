@@ -20,6 +20,7 @@ En servidores, use `SOURCERUDDER_AUTH_KEY` antes que `-auth-key` para no exponer
 | `-transport` | `stdio` | `stdio` o `http`; otro valor detiene el arranque. |
 | `-http-addr` | `:8080` | Dirección de escucha HTTP. |
 | `-searxng-url` | `SEARXNG_URL` o `http://localhost:8888` | Endpoint SearXNG local. |
+| `-web-providers` | `WEB_PROVIDERS` o `searxng,keenable,exa` | Proveedores de `search_web` separados por coma; cada entrada (incluida `searxng`) se puede quitar. `keenable` y `exa` son servicios hosted sin API key consultados en paralelo con SearXNG y combinados en una sola lista; al habilitarlos, cada query de `search_web` se envía a esos servicios de terceros fuera de la LAN. Un proveedor caído o con rate limit se saltea durante un cool-down de 60 s (o el `Retry-After` recibido) y se informa en `warnings`. Los nombres duplicados se ignoran; una lista sin ningún proveedor válido se registra en el log al arrancar y vuelve al default `searxng,keenable,exa`. No se lee ninguna API key. |
 | `-cache-ttl` | `300` | TTL de caché en proceso, en segundos. |
 | `-fetch-timeout-ms` | `FETCH_TIMEOUT_MS` o `30000` | Timeout de fetch, en milisegundos. |
 | `-auth-key` | vacío | Reemplaza `SOURCERUDDER_AUTH_KEY`. |
@@ -35,6 +36,7 @@ En servidores, use `SOURCERUDDER_AUTH_KEY` antes que `-auth-key` para no exponer
 | `SOURCERUDDER_AUTH_KEY` | vacío | Credencial para `/mcp` y `/metrics`. Vacía implica rechazo total de rutas protegidas. |
 | `SOURCERUDDER_PORT` | `8080` en Compose | Puerto host loopback publicado por Compose; no reemplaza `-http-addr`. |
 | `SEARXNG_URL` | `http://localhost:8888` | URL backend de SearXNG. |
+| `WEB_PROVIDERS` | `searxng,keenable,exa` | Lista de proveedores de `search_web`; `-web-providers` tiene prioridad. Los proveedores hosted habilitados (`keenable`, `exa`) reciben cada query de `search_web`. Los nombres duplicados se ignoran; una lista vacía o toda inválida vuelve al default. |
 | `FETCH_USER_AGENT` | User-Agent de Chrome de escritorio (`fetch.DefaultUserAgent`) | User-Agent del fetcher. Muchos sitios rechazan agentes que se identifican como bot; un valor explícito se usa sin cambios. |
 | `FETCH_TIMEOUT_MS` | `30000` | Timeout de fetch; un `-fetch-timeout-ms` positivo tiene prioridad. |
 | `FETCH_MAX_REDIRECTS` | `5` | Máximo de redirecciones validadas. |

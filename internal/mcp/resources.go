@@ -56,8 +56,8 @@ y cómo interpretar cada respuesta. Léela una vez antes de construir tu primer 
 
 ## 2. Familia de búsqueda — cuándo invocar cada tool
 
-- search_web — fallback general. Usa SearxNG y respeta language, timeRange, safeSearch.
-- search_news — artículos recientes. Resuelve con SearxNG (categoría news). El planner resuelve timeRange="week" cuando detecta intent "news".
+- search_web — fallback general. Consulta en paralelo SearxNG y los proveedores hosted sin API key habilitados (Keenable y Exa por defecto; flag -web-providers / env WEB_PROVIDERS) y combina los resultados: intercalados para que ningún proveedor llene solo el tope, deduplicados por URL canónica, con el proveedor de cada ítem en source. Es un fan-out, no una cadena de fallback: un proveedor caído, lento o con rate limit nunca falla la llamada; se saltea durante un cool-down (60 s o el Retry-After recibido) y se informa en warnings. Con los proveedores habilitados, el query sale de la LAN hacia esos servicios de terceros. Respeta language, timeRange, safeSearch (solo SearxNG los aplica). Mantiene strategy="searxng" cuando SearxNG contribuyó; sourcesUsed lista los proveedores que respondieron.
+- search_news — artículos recientes. Resuelve con SearxNG (categoría news).
 - search_doc_oficial — resolves Go and SearXNG through the bounded SourceRudder authoritative registry. Use filters.library to override query inference; filters.version is requested but not verified. Validated results use strategy="official_doc_registry_search". Unknown, ambiguous, failed, or unvalidated requests retain strategy="official_doc_web_fallback" and general web results.
 - search_local_index — busca en un corpus JSON curado por el operador cuando LOCAL_INDEX_PATH está configurado y devuelve strategy="local_index_lexical". Sin corpus devuelve strategy="local_index_unavailable". Nunca recorre el filesystem, hace requests de red ni redirige a búsqueda web.
 - search_github, search_github_pr, search_github_issue — endpoints de GitHub. search_github_pr y search_github_issue leen filters.state ("open" / "closed") para reducir el resultado.
@@ -90,10 +90,10 @@ timeRange se reenvía a SearxNG; los conectores que no hablan SearxNG lo ignoran
 |------------|--------------------|-------------|
 | query      | string             | El query que recibió el server. |
 | results    | SearchResultItem[] | SIEMPRE un array (nunca null, nunca ausente), aunque esté vacío. Cada elemento es SearchResultItem. |
-| strategy   | string, opcional   | Backend concreto que respondió: "searxng", "searxng_reddit_index", "official_doc_registry_search", "official_doc_web_fallback", "local_index_lexical", "local_index_unavailable". Te dice si la tool habló con un proveedor real. |
+| strategy   | string, opcional   | Backend concreto que respondió: "searxng", "searxng_reddit_index", "official_doc_registry_search", "official_doc_web_fallback", "local_index_lexical", "local_index_unavailable". En search_web se mantiene "searxng" cuando SearxNG contribuyó; "web_providers" indica que el operador quitó searxng de WEB_PROVIDERS y respondieron solo los proveedores hosted. Te dice si la tool habló con un proveedor real. |
 | cached     | bool, opcional     | true si la respuesta vino del caché en proceso. |
 | partial    | bool, opcional     | true cuando hubo degradación upstream (timeouts, 5xx, 429). Distingue "el upstream nos dio una respuesta incompleta" de "todo OK". |
-| warnings   | string[], opcional | Lista de advertencias accionables (configuración, intent del planner, etc.). |
+| warnings   | string[], opcional | Lista de advertencias accionables (configuración, intent del planner, proveedores de search_web en cool-down, etc.). |
 | errors     | string[], opcional | Lista de errores que impidieron recuperar datos. Se omite cuando está vacía. |
 | resultSetId | string, opcional  | ID opaco (rs_ + 16 caracteres) de la copia completa de los resultados de esta búsqueda, guardada en el servidor unos 15 minutos. |
 | total      | integer            | Cantidad de resultados guardados en el set (puede superar maxResults). |

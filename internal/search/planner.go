@@ -2,42 +2,18 @@ package search
 
 import (
 	"strings"
-
-	"github.com/mdesantis1984/SourceRudder/pkg/types"
 )
 
+// Planner classifies the intent of a query. Intent classification is the
+// only planner capability a tool still reaches: the MCP search handlers
+// surface it as the "intent: ..." response warning, which is part of the
+// wire contract. The former SearchPlan (source selection, timeRange,
+// maxResults, priority, strategy) was computed but never read by any tool
+// and has been removed.
 type Planner struct{}
 
 func NewPlanner() *Planner {
 	return &Planner{}
-}
-
-type SearchPlan struct {
-	Query      string
-	Connectors []string
-	MaxResults int
-	TimeRange  string
-	Intent     string
-	Priority   int
-	Strategy   string
-}
-
-func (p *Planner) Plan(query string, req *types.SearchRequest) *SearchPlan {
-	intent := p.ClassifyIntent(query)
-	sources := p.SelectSources(intent, req)
-	maxResults := p.resolveMaxResults(req)
-	timeRange := p.resolveTimeRange(req, intent)
-	priority := p.resolvePriority(intent)
-
-	return &SearchPlan{
-		Query:      query,
-		Connectors: sources,
-		MaxResults: maxResults,
-		TimeRange:  timeRange,
-		Intent:     intent,
-		Priority:   priority,
-		Strategy:   p.resolveStrategy(intent, sources),
-	}
 }
 
 func (p *Planner) ClassifyIntent(query string) string {
@@ -98,66 +74,4 @@ func (p *Planner) ClassifyIntent(query string) string {
 	}
 
 	return selectedIntent
-}
-
-func (p *Planner) SelectSources(intent string, req *types.SearchRequest) []string {
-	if len(req.Sources) > 0 {
-		return req.Sources
-	}
-
-	switch intent {
-	case "code":
-		return []string{"github", "stackoverflow"}
-	case "technical":
-		return []string{"web", "stackoverflow"}
-	case "academic":
-		return []string{"academic"}
-	case "news":
-		return []string{"web"}
-	case "video":
-		return []string{"youtube"}
-	case "package":
-		return []string{"nuget", "npm", "pypi"}
-	default:
-		return []string{"web"}
-	}
-}
-
-func (p *Planner) resolveMaxResults(req *types.SearchRequest) int {
-	if req.MaxResults > 0 {
-		return req.MaxResults
-	}
-	return 10
-}
-
-func (p *Planner) resolveTimeRange(req *types.SearchRequest, intent string) string {
-	if req.TimeRange != "" {
-		return req.TimeRange
-	}
-	if intent == "news" {
-		return "week"
-	}
-	return ""
-}
-
-func (p *Planner) resolvePriority(intent string) int {
-	switch intent {
-	case "code":
-		return 1
-	case "technical":
-		return 2
-	case "academic":
-		return 3
-	case "news":
-		return 2
-	default:
-		return 4
-	}
-}
-
-func (p *Planner) resolveStrategy(intent string, sources []string) string {
-	if len(sources) > 2 {
-		return "parallel"
-	}
-	return "single"
 }
