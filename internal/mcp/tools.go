@@ -116,8 +116,11 @@ func (s *Server) makeSearchHandler(source string) func(ctx context.Context, args
 			// The intent warning and the sourcesUsed value are part of the
 			// observable wire contract (see the aliasing regression test in
 			// envelope_test.go); they are the only planner outputs any tool
-			// reaches.
-			resp.SourcesUsed = []string{source}
+			// reaches. A fan-out connector (search_web) reports every
+			// contributing provider; that list is kept as is.
+			if len(resp.SourcesUsed) < 2 {
+				resp.SourcesUsed = []string{source}
+			}
 			resp.Warnings = appendWarning(resp.Warnings, "intent: "+s.planner.ClassifyIntent(req.Query))
 		}
 

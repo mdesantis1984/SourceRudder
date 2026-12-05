@@ -8,6 +8,21 @@ All notable SourceRudder changes are documented here.
 
 ### Added
 
+- `search_web` fans out: it queries SearXNG and the enabled keyless hosted
+  providers (Keenable and the hosted Exa MCP, both without any API key)
+  concurrently and merges the answers — interleaved so no single provider
+  fills the top, deduplicated by canonical URL, with each item's provider in
+  `source` and the contributing providers in `sourcesUsed`. It is a fan-out,
+  not a fallback chain: a failing, slow or rate-limited provider never fails
+  or delays the call; it is skipped for a 60 s cool-down (or the upstream
+  `Retry-After`; Exa reports rate limits inside an HTTP 200) and reported in
+  `warnings`. The provider list is operator-configurable with
+  `-web-providers` / `WEB_PROVIDERS` (default `searxng,keenable,exa`, each
+  entry removable). When the hosted providers are enabled, every `search_web`
+  query is sent to those third-party services. `strategy="searxng"`, the
+  cache, the stored result set and lazy SearXNG paging are unchanged, and no
+  other tool's behavior changes.
+
 - The shared search `outputSchema` declares the optional result fields
   `publishedAt`, `engine` and `author`, so codemode and other TypeScript clients
   see the date, the producing engine and the channel or author in their types.
