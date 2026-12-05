@@ -138,7 +138,10 @@ func (c *FanoutWebConnector) Search(ctx context.Context, req *types.SearchReques
 					d = rl.RetryAfter
 				}
 				st.startCooldown(time.Now().Add(d))
-				outcomes[i] = providerOutcome{warning: fmt.Sprintf("%s: %v (cooling down for %s)", name, err, d)}
+				// Errors like RateLimitError already name the provider; never
+				// repeat the prefix in the warning.
+				msg := strings.TrimPrefix(err.Error(), name+": ")
+				outcomes[i] = providerOutcome{warning: fmt.Sprintf("%s: %s (cooling down for %s)", name, msg, d)}
 				return
 			}
 			outcomes[i] = providerOutcome{items: items, ok: true}
@@ -155,6 +158,7 @@ func (c *FanoutWebConnector) Search(ctx context.Context, req *types.SearchReques
 		sourcesUsed = append(sourcesUsed, "searxng")
 	}
 	warnings := base.Warnings
+	degraded := base.Partial
 	for i, st := range c.providers {
 		out := outcomes[i]
 		if out.warning != "" {
@@ -163,6 +167,8 @@ func (c *FanoutWebConnector) Search(ctx context.Context, req *types.SearchReques
 		if out.ok {
 			lists = append(lists, out.items)
 			sourcesUsed = append(sourcesUsed, st.provider.Name())
+		} else {
+			degraded = true
 		}
 	}
 
@@ -172,7 +178,15 @@ func (c *FanoutWebConnector) Search(ctx context.Context, req *types.SearchReques
 	resp.Warnings = warnings
 	resp.Cached = false
 
-	cacheSearxngResponse(ctx, c.cacheSvc, cacheKey, resp)
+	// A merged answer in which any enabled provider failed or was skipped is
+	// degraded (S6): it is never cached, so the provider's results come back
+	// the moment it recovers instead of a providerless answer being served for
+	// the full TTL. The SearXNG leg keeps its own cache inside the embedded
+	// connector, so repeats stay cheap. The plain SearXNG `partial` semantics
+	// are untouched.
+	if !degraded {
+		cacheSearxngResponse(ctx, c.cacheSvc, cacheKey, resp)
+	}
 	return resp, nil
 }
 
@@ -246,13 +260,21 @@ func interleaveWebResults(maxResults int, lists ...[]types.SearchResultItem) []t
 
 // BuildWebProviders parses the -web-providers / WEB_PROVIDERS list (S7).
 // It reports whether searxng is enabled, builds the hosted providers in list
-// order, and returns any unknown names so the operator sees the typo. No API
-// key is read for any provider.
+// order, and returns any unknown names so the operator sees the typo. A
+// duplicated name enables its provider once. No API key is read for any
+// provider.
 func BuildWebProviders(list string) (searxngEnabled bool, providers []WebProvider, unknown []string) {
+	seen := make(map[string]struct{})
 	for _, raw := range strings.Split(list, ",") {
 		name := strings.ToLower(strings.TrimSpace(raw))
+		if name == "" {
+			continue
+		}
+		if _, dup := seen[name]; dup {
+			continue
+		}
+		seen[name] = struct{}{}
 		switch name {
-		case "":
 		case "searxng":
 			searxngEnabled = true
 		case "keenable":
