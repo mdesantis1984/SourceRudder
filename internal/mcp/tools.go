@@ -10,7 +10,6 @@ import (
 
 	"github.com/mdesantis1984/SourceRudder/internal/cache"
 	"github.com/mdesantis1984/SourceRudder/internal/resultset"
-	"github.com/mdesantis1984/SourceRudder/internal/search"
 	"github.com/mdesantis1984/SourceRudder/internal/youtube"
 	"github.com/mdesantis1984/SourceRudder/pkg/types"
 )
@@ -108,23 +107,18 @@ func (s *Server) makeSearchHandler(source string) func(ctx context.Context, args
 			}), nil
 		}
 
-		var plan *search.SearchPlan
-		if s.planner != nil {
-			plan = s.planner.Plan(req.Query, &req)
-		}
-
 		resp, err := s.connectorManager.Search(ctx, source, &req)
 		if err != nil {
 			return nil, err
 		}
 
-		if plan != nil {
-			if len(plan.Connectors) > 0 {
-				resp.SourcesUsed = []string{source}
-			}
-			if plan.Intent != "" {
-				resp.Warnings = appendWarning(resp.Warnings, "intent: "+plan.Intent)
-			}
+		if s.planner != nil {
+			// The intent warning and the sourcesUsed value are part of the
+			// observable wire contract (see the aliasing regression test in
+			// envelope_test.go); they are the only planner outputs any tool
+			// reaches.
+			resp.SourcesUsed = []string{source}
+			resp.Warnings = appendWarning(resp.Warnings, "intent: "+s.planner.ClassifyIntent(req.Query))
 		}
 
 		// Record the completed production search into the in-process

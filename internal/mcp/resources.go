@@ -57,7 +57,7 @@ y cómo interpretar cada respuesta. Léela una vez antes de construir tu primer 
 ## 2. Familia de búsqueda — cuándo invocar cada tool
 
 - search_web — fallback general. Usa SearxNG y respeta language, timeRange, safeSearch.
-- search_news — artículos recientes. Resuelve con SearxNG (categoría news). El planner resuelve timeRange="week" cuando detecta intent "news".
+- search_news — artículos recientes. Resuelve con SearxNG (categoría news).
 - search_doc_oficial — resolves Go and SearXNG through the bounded SourceRudder authoritative registry. Use filters.library to override query inference; filters.version is requested but not verified. Validated results use strategy="official_doc_registry_search". Unknown, ambiguous, failed, or unvalidated requests retain strategy="official_doc_web_fallback" and general web results.
 - search_local_index — busca en un corpus JSON curado por el operador cuando LOCAL_INDEX_PATH está configurado y devuelve strategy="local_index_lexical". Sin corpus devuelve strategy="local_index_unavailable". Nunca recorre el filesystem, hace requests de red ni redirige a búsqueda web.
 - search_github, search_github_pr, search_github_issue — endpoints de GitHub. search_github_pr y search_github_issue leen filters.state ("open" / "closed") para reducir el resultado.
