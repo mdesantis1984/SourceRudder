@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version: '1.27.4'
-          cache: true
+          cache: false
       - name: Verify release gates
         run: |
           bash scripts/release-readiness.sh "$GITHUB_REF_NAME"
