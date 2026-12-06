@@ -58,7 +58,7 @@ all take the same command:
 ```
 
 SearXNG must be reachable at that URL. On versions with the `search_web`
-fan-out (after `v3.0.0`), the default `WEB_PROVIDERS` also sends `search_web`
+fan-out (`v3.1.0` and later), the default `WEB_PROVIDERS` also sends `search_web`
 queries to the hosted providers Keenable and Exa; set the environment variable
 `WEB_PROVIDERS=searxng` for the server process (most clients accept an `env`
 object in the server entry, or add `-web-providers searxng` to `args`) to keep

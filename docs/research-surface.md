@@ -25,7 +25,7 @@ mantienen arrays JSON para `results`, `sourcesUsed`, `warnings` y `errors`;
 | Recuperación | Validación de URL, controles de redirects/DNS, extracción, reintentos y estados explícitos de bloqueo o fallo. |
 | Investigación local | Corpus JSON inmutable y curado por el operador, sin crawling ni fallback de red. |
 | Operaciones | Métricas Prometheus, health endpoint, Docker Compose, Kubernetes y systemd. |
-| Distribución | Archivos públicos 3.0.0 e imagen GHCR con checksums, SBOM, procedencia y attestations. |
+| Distribución | Archivos públicos 3.1.0 e imagen GHCR con checksums, SBOM, procedencia y attestations. |
 
 Los conectores incluyen SearXNG, los proveedores web hosted sin API key
 Keenable y Exa (el fan-out de `search_web`; vea la

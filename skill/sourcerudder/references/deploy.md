@@ -33,8 +33,8 @@ Ports: SourceRudder on `127.0.0.1:${SOURCERUDDER_PORT:-8080}`, SearXNG on
 `--volumes` on a deployment that must keep state).
 
 Compose stops with a message naming any required variable that is missing from
-`.env`. Optional provider control (only on versions with the fan-out, after
-`v3.0.0`): add `WEB_PROVIDERS: searxng` under the `sourcerudder` service
+`.env`. Optional provider control (only on versions with the fan-out,
+`v3.1.0` and later): add `WEB_PROVIDERS: searxng` under the `sourcerudder` service
 `environment` in `compose.yaml` (the variable is not passed through by
 default) to keep `search_web` queries off the hosted third-party providers
 Keenable and Exa.
