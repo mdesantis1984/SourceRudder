@@ -2,7 +2,7 @@
 
 [English](operations.md) | [Español](operations.es.md)
 
-Opere SourceRudder como tres capas separadas: proceso MCP, SearXNG local y proveedores externos. Un proceso sano no demuestra que cada proveedor esté sano.
+Opere SourceRudder como capas separadas: el proceso MCP, SearXNG local, los proveedores hosted de `search_web` (Keenable y Exa) y los proveedores externos directos. Un proceso sano no demuestra que cada proveedor esté sano.
 
 ## Verificación diaria
 
@@ -13,7 +13,7 @@ curl --fail --silent \
   http://127.0.0.1:8080/metrics
 ```
 
-Luego inicialice un cliente MCP, ejecute `tools/list` (deben ser 30 herramientas) y pruebe una búsqueda SearXNG, una de proveedor directo como `search_stackoverflow` y `search_local_index` si es obligatoria. Revise `partial`, `warnings`, `errors` y `strategy` antes de declarar un incidente por resultados vacíos.
+Luego inicialice un cliente MCP, ejecute `tools/list` (deben ser 30 herramientas) y pruebe una llamada a `search_web` (hace fan-out a SearXNG y a los proveedores hosted habilitados; un proveedor salteado aparece en `warnings` y `sourcesUsed` lista los que respondieron), una búsqueda de proveedor directo como `search_stackoverflow` y `search_local_index` si es obligatoria. Revise `partial`, `warnings`, `errors` y `strategy` antes de declarar un incidente por resultados vacíos.
 
 ## Superficie HTTP
 
@@ -72,7 +72,7 @@ Tras actualizar, verifique `initialize`, `tools/list` y búsquedas representativ
 1. Conserve logs e identidad de despliegue (SHA, imagen, configuración y hora UTC).
 2. Rote `SOURCERUDDER_AUTH_KEY` y cualquier credencial expuesta.
 3. Separe fallas del proceso MCP, SearXNG y proveedores.
-4. Revise `strategy`, `partial`, `warnings` y `errors`; la degradación de Reddit llega desde el índice público local de SearXNG.
+4. Revise `strategy`, `partial`, `warnings` y `errors`; la degradación de Reddit llega desde el índice público local de SearXNG, y un warning de `search_web` que nombra `keenable` o `exa` significa que ese proveedor hosted falló o recibió rate limit y se saltea durante un cool-down sin hacer fallar la llamada.
 5. Vuelva a una revisión verificada solo cuando reduzca riesgo.
 
 La caché y el historial son por proceso y no durables. La entrega `MEMORY_*` es opcional y best effort; no es una auditoría. Respalde referencias de despliegue, proxy/firewall, secretos gestionados, corpus/checksum del índice local y configuración SearXNG personalizada; no la caché en memoria.

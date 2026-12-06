@@ -71,7 +71,7 @@ Prefer native HTTP over stdio proxies such as `mcp-remote`. Use `codemode` so to
 
 ## Local stdio
 
-Use an absolute path to `sourcerudder` and ensure SearXNG is reachable, commonly at `http://127.0.0.1:8888`. HTTP Bearer authentication does not apply because the client owns the process.
+Use an absolute path to `sourcerudder` and ensure SearXNG is reachable, commonly at `http://127.0.0.1:8888`. HTTP Bearer authentication does not apply because the client owns the process. With the default `WEB_PROVIDERS` (`searxng,keenable,exa`), `search_web` also queries the keyless hosted providers Keenable and Exa in parallel, so its query text goes to those third-party services; set `WEB_PROVIDERS=searxng` (or `-web-providers searxng`) to keep `search_web` on SearXNG only.
 
 ### Claude Desktop and Cursor
 

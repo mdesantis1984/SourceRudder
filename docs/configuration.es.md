@@ -86,7 +86,7 @@ Si ambos están presentes, `X-Api-Key` tiene prioridad. Credenciales ausentes, v
 
 ## Backends e índice local
 
-SearXNG sirve `search_web`, `search_news`, `search_academic`, `search_reddit`, `search_images`, `search_youtube` (como respaldo de su búsqueda directa con yt-dlp) y el fallback web de `search_doc_oficial`. Reddit usa el índice local de SearXNG filtrado a contenido público de `reddit.com`; no requiere credenciales directas de Reddit.
+SearXNG sirve la pata SearXNG de `search_web` (los proveedores hosted habilitados Keenable y Exa responden la misma query en paralelo; vea `WEB_PROVIDERS` más arriba), `search_news`, `search_academic`, `search_reddit`, `search_images`, `search_youtube` (como respaldo de su búsqueda directa con yt-dlp) y el fallback web de `search_doc_oficial`. Reddit usa el índice local de SearXNG filtrado a contenido público de `reddit.com`; no requiere credenciales directas de Reddit.
 
 El índice local es opcional. Deshabilitado, `search_local_index` devuelve `strategy="local_index_unavailable"` sin fallback web. Habilitado, lee un corpus JSON estricto y de solo lectura con `strategy="local_index_lexical"`:
 

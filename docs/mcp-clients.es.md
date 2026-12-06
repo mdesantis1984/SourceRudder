@@ -71,7 +71,7 @@ Prefiera HTTP nativo en lugar de proxies stdio como `mcp-remote`. Use `codemode`
 
 ## stdio local
 
-Use una ruta absoluta a `sourcerudder` y confirme que SearXNG sea accesible, habitualmente en `http://127.0.0.1:8888`. El Bearer HTTP no aplica porque el cliente administra el proceso.
+Use una ruta absoluta a `sourcerudder` y confirme que SearXNG sea accesible, habitualmente en `http://127.0.0.1:8888`. El Bearer HTTP no aplica porque el cliente administra el proceso. Con el `WEB_PROVIDERS` por defecto (`searxng,keenable,exa`), `search_web` también consulta en paralelo los proveedores hosted sin API key Keenable y Exa, así que el texto de la query va a esos servicios de terceros; configure `WEB_PROVIDERS=searxng` (o `-web-providers searxng`) para que `search_web` use solo SearXNG.
 
 ### Claude Desktop y Cursor
 

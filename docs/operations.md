@@ -2,7 +2,7 @@
 
 [English](operations.md) | [Español](operations.es.md)
 
-Operate SourceRudder as three separate layers: the MCP process, local SearXNG, and external providers. A healthy process does not prove every provider is healthy.
+Operate SourceRudder as separate layers: the MCP process, local SearXNG, the hosted `search_web` providers (Keenable and Exa), and the direct external providers. A healthy process does not prove every provider is healthy.
 
 ## Daily verification
 
@@ -13,7 +13,7 @@ curl --fail --silent \
   http://127.0.0.1:8080/metrics
 ```
 
-Then initialize an MCP client, run `tools/list` (expect 30 tools), and test one SearXNG-backed search, one direct-provider search such as `search_stackoverflow`, and `search_local_index` when it is required. Review `partial`, `warnings`, `errors`, and `strategy` before treating an empty result as an incident.
+Then initialize an MCP client, run `tools/list` (expect 30 tools), and test one `search_web` call (it fans out to SearXNG and the enabled hosted providers; a skipped provider appears in `warnings` and `sourcesUsed` lists the ones that answered), one direct-provider search such as `search_stackoverflow`, and `search_local_index` when it is required. Review `partial`, `warnings`, `errors`, and `strategy` before treating an empty result as an incident.
 
 ## HTTP surface
 
@@ -72,7 +72,7 @@ After an update, verify `initialize`, `tools/list`, and representative searches.
 1. Preserve relevant logs and deployment identity (SHA, image, configuration, UTC time).
 2. Rotate `SOURCERUDDER_AUTH_KEY` and any exposed credentials.
 3. Separate MCP-process, SearXNG, and provider failures.
-4. Check `strategy`, `partial`, `warnings`, and `errors`; Reddit degradation comes from local SearXNG's public index path.
+4. Check `strategy`, `partial`, `warnings`, and `errors`; Reddit degradation comes from local SearXNG's public index path, and a `search_web` warning naming `keenable` or `exa` means that hosted provider failed or was rate limited and is skipped for a cool-down without failing the call.
 5. Roll back only to a verified revision when that reduces risk.
 
 The cache and search history are per-process and non-durable. `MEMORY_*` delivery is optional and best effort; it is not an audit trail. Back up deployment references, proxy/firewall configuration, managed secrets, local-index corpus and checksum, and any customized SearXNG configuration—not the in-memory cache.

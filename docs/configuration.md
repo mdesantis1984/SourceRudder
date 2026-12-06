@@ -116,7 +116,7 @@ Authorization: Bearer <key>
 
 ## Search backends and local index
 
-SearXNG serves `search_web`, `search_news`, `search_academic`, `search_reddit`, `search_images`, `search_youtube` (as the fallback of its direct yt-dlp search), and the web fallback for `search_doc_oficial`. Reddit uses the local SearXNG index filtered to public `reddit.com` content; it does not require direct Reddit credentials.
+SearXNG serves the SearXNG leg of `search_web` (the enabled hosted providers Keenable and Exa answer the same query in parallel; see `WEB_PROVIDERS` above), `search_news`, `search_academic`, `search_reddit`, `search_images`, `search_youtube` (as the fallback of its direct yt-dlp search), and the web fallback for `search_doc_oficial`. Reddit uses the local SearXNG index filtered to public `reddit.com` content; it does not require direct Reddit credentials.
 
 The local index is optional. When disabled, `search_local_index` returns `strategy="local_index_unavailable"` without web fallback. When enabled, it reads a strict, read-only JSON corpus and returns `strategy="local_index_lexical"`:
 
