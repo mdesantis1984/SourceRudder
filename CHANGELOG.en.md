@@ -6,6 +6,11 @@ All notable SourceRudder changes are documented here.
 
 ## [Unreleased]
 
+- The cover of both READMEs is now the "Amanecer" hero
+  (`docs/assets/brand/sourcerudder-hero-amanecer.png`, 1376x768) and the brand
+  docs record the full Amanecer palette as current, with the previous indigo
+  palette kept as previous.
+
 ## [3.1.0] - 2026-12-06
 
 ### Added

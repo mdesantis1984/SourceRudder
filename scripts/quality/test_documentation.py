@@ -99,7 +99,7 @@ class DocumentationTests(unittest.TestCase):
         for relative, headings in expectations.items():
             with self.subTest(document=relative):
                 body = (ROOT / relative).read_text(encoding="utf-8")
-                self.assertIn("docs/assets/brand/campaign/sourcerudder-hero-indigo.png", body)
+                self.assertIn("docs/assets/brand/sourcerudder-hero-amanecer.png", body)
                 self.assertNotIn("docs/assets/sourcerudder-social-preview.png", body)
                 self.assertIn("actions/workflows/ci.yml/badge.svg?branch=main", body)
                 self.assertIn("```mermaid", body)

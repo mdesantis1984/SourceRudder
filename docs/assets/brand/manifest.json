@@ -20,8 +20,9 @@
   },
   "raster_exports": [
     {"path": "docs/assets/sourcerudder-social-preview.png", "width": 1280, "height": 640, "role": "GitHub Social Preview", "max_bytes": 1000000},
-    {"path": "docs/assets/brand/sourcerudder-hero-master.png", "width": 1774, "height": 887, "role": "maintainer-approved source artwork"},
-    {"path": "docs/assets/brand/campaign/sourcerudder-hero-indigo.png", "width": 1774, "height": 887, "role": "README hero"},
+    {"path": "docs/assets/brand/sourcerudder-hero-amanecer.png", "width": 1376, "height": 768, "role": "README hero (Amanecer palette), maintainer-approved artwork"},
+    {"path": "docs/assets/brand/sourcerudder-hero-master.png", "width": 1774, "height": 887, "role": "maintainer-approved indigo source artwork"},
+    {"path": "docs/assets/brand/campaign/sourcerudder-hero-indigo.png", "width": 1774, "height": 887, "role": "previous README hero (indigo palette)"},
     {"path": "docs/assets/brand/campaign/sourcerudder-github-preview.png", "width": 1280, "height": 640, "role": "GitHub campaign card", "max_bytes": 1000000},
     {"path": "docs/assets/brand/campaign/sourcerudder-linkedin-personal.png", "width": 1200, "height": 1500, "role": "LinkedIn personal post"},
     {"path": "docs/assets/brand/campaign/sourcerudder-linkedin-empresa.png", "width": 1200, "height": 627, "role": "LinkedIn company post"},
