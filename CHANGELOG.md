@@ -6,6 +6,11 @@ Este archivo documenta los cambios relevantes de SourceRudder.
 
 ## [Sin publicar]
 
+- La portada de ambos README ahora es el hero «Amanecer»
+  (`docs/assets/brand/sourcerudder-hero-amanecer.png`, 1376x768) y los
+  documentos de marca registran la paleta Amanecer completa como actual, con
+  la paleta índigo anterior conservada como previa.
+
 ## [3.1.0] - 2026-12-06
 
 ### Añadido
