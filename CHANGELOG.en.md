@@ -6,6 +6,8 @@ All notable SourceRudder changes are documented here.
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-06
+
 ### Added
 
 - `skill/sourcerudder/`: a portable agent skill (SKILL.md plus references)

@@ -6,6 +6,8 @@ Este archivo documenta los cambios relevantes de SourceRudder.
 
 ## [Sin publicar]
 
+## [3.1.0] - 2026-12-06
+
 ### Añadido
 
 - `skill/sourcerudder/`: una skill portable para agentes (SKILL.md más
