@@ -24,14 +24,14 @@ func TestServerIdentityIsSourceRudder3(t *testing.T) {
 		t.Fatalf("HandleInitialize: %v", err)
 	}
 	gotName, gotVersion := identityFromInitialize(resp)
-	if gotName != "sourcerudder" || gotVersion != "3.0.0" {
-		t.Fatalf("HandleInitialize reports %q %q; want sourcerudder 3.0.0", gotName, gotVersion)
+	if gotName != "sourcerudder" || gotVersion != "3.1.0" {
+		t.Fatalf("HandleInitialize reports %q %q; want sourcerudder 3.1.0", gotName, gotVersion)
 	}
 
 	httpInit := srv.handleMCPInitialize(1)
 	gotHTTPName, gotHTTPVersion := identityFromInitialize(httpInit["result"])
-	if gotHTTPName != "sourcerudder" || gotHTTPVersion != "3.0.0" {
-		t.Fatalf("handleMCPInitialize reports %q %q; want sourcerudder 3.0.0", gotHTTPName, gotHTTPVersion)
+	if gotHTTPName != "sourcerudder" || gotHTTPVersion != "3.1.0" {
+		t.Fatalf("handleMCPInitialize reports %q %q; want sourcerudder 3.1.0", gotHTTPName, gotHTTPVersion)
 	}
 }
 
