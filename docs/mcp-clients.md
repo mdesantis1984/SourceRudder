@@ -1,22 +1,22 @@
-# MCP clients
+# Clientes MCP
 
 [English](mcp-clients.md) | [Español](mcp-clients.es.md)
 
-Connect each client to SourceRudder through either HTTP or `stdio`, not both for the same server entry. A successful connection exposes 30 tools and the guide resource `agent-guide://sourcerudder/wire-contract`.
+Conecte cada cliente a SourceRudder por HTTP o `stdio`, no ambas opciones para la misma entrada. Una conexión correcta expone 30 herramientas y el recurso `agent-guide://sourcerudder/wire-contract`.
 
-## HTTP with Compose
+## HTTP con Compose
 
-Start the stack, then make `SOURCERUDDER_AUTH_KEY` available to the desktop client process:
+Inicie el stack y deje `SOURCERUDDER_AUTH_KEY` disponible para el proceso del cliente:
 
 ```bash
-export SOURCERUDDER_AUTH_KEY='<value-from-.env>'
+export SOURCERUDDER_AUTH_KEY='<valor-de-.env>'
 ```
 
-The default MCP URL is `http://127.0.0.1:8080/mcp`.
+La URL MCP predeterminada es `http://127.0.0.1:8080/mcp`.
 
 ### Cursor
 
-Save in `.cursor/mcp.json` or `~/.cursor/mcp.json`:
+Guarde en `.cursor/mcp.json` o `~/.cursor/mcp.json`:
 
 ```json
 {
@@ -31,7 +31,7 @@ Save in `.cursor/mcp.json` or `~/.cursor/mcp.json`:
 
 ### OpenCode
 
-Add to `opencode.json`:
+Agregue a `opencode.json`:
 
 ```json
 {
@@ -48,11 +48,11 @@ Add to `opencode.json`:
 }
 ```
 
-Verify with `opencode mcp list`.
+Verifique con `opencode mcp list`.
 
 ### Pi
 
-Save in `~/.pi/agent/mcp.json`:
+Guarde en `~/.pi/agent/mcp.json`:
 
 ```json
 {
@@ -67,21 +67,21 @@ Save in `~/.pi/agent/mcp.json`:
 }
 ```
 
-Prefer native HTTP over stdio proxies such as `mcp-remote`. Use `codemode` so tools are callable from codemode scripts in the same turn, without waiting for `tool_search` to load them for a later model call. Verify with `pi mcp list` and run `/reload` in open sessions after changing configuration.
+Prefiera HTTP nativo en lugar de proxies stdio como `mcp-remote`. Use `codemode` para que las herramientas puedan invocarse desde scripts codemode en el mismo turno, sin esperar a que `tool_search` las cargue para una llamada posterior al modelo. Verifique con `pi mcp list` y ejecute `/reload` en las sesiones abiertas luego de cambiar la configuración.
 
-## Local stdio
+## stdio local
 
-Use an absolute path to `sourcerudder` and ensure SearXNG is reachable, commonly at `http://127.0.0.1:8888`. HTTP Bearer authentication does not apply because the client owns the process. With the default `WEB_PROVIDERS` (`searxng,keenable,exa`), `search_web` also queries the keyless hosted providers Keenable and Exa in parallel, so its query text goes to those third-party services; set `WEB_PROVIDERS=searxng` (or `-web-providers searxng`) to keep `search_web` on SearXNG only.
+Use una ruta absoluta a `sourcerudder` y confirme que SearXNG sea accesible, habitualmente en `http://127.0.0.1:8888`. El Bearer HTTP no aplica porque el cliente administra el proceso. Con el `WEB_PROVIDERS` por defecto (`searxng,keenable,exa`), `search_web` también consulta en paralelo los proveedores hosted sin API key Keenable y Exa, así que el texto de la query va a esos servicios de terceros; configure `WEB_PROVIDERS=searxng` (o `-web-providers searxng`) para que `search_web` use solo SearXNG.
 
-### Claude Desktop and Cursor
+### Claude Desktop y Cursor
 
-In `claude_desktop_config.json` or `.cursor/mcp.json`:
+En `claude_desktop_config.json` o `.cursor/mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "sourcerudder": {
-      "command": "/ABSOLUTE/PATH/sourcerudder",
+      "command": "/RUTA/ABSOLUTA/sourcerudder",
       "args": ["-transport", "stdio", "-searxng-url", "http://127.0.0.1:8888"]
     }
   }
@@ -90,14 +90,14 @@ In `claude_desktop_config.json` or `.cursor/mcp.json`:
 
 ### Visual Studio Code
 
-Save in `.vscode/mcp.json`:
+Guarde en `.vscode/mcp.json`:
 
 ```json
 {
   "servers": {
     "sourcerudder": {
       "type": "stdio",
-      "command": "/ABSOLUTE/PATH/sourcerudder",
+      "command": "/RUTA/ABSOLUTA/sourcerudder",
       "args": ["-transport", "stdio", "-searxng-url", "http://127.0.0.1:8888"]
     }
   }
@@ -112,7 +112,7 @@ Save in `.vscode/mcp.json`:
   "mcp": {
     "sourcerudder": {
       "type": "local",
-      "command": ["/ABSOLUTE/PATH/sourcerudder", "-transport", "stdio", "-searxng-url", "http://127.0.0.1:8888"],
+      "command": ["/RUTA/ABSOLUTA/sourcerudder", "-transport", "stdio", "-searxng-url", "http://127.0.0.1:8888"],
       "enabled": true
     }
   }
@@ -121,13 +121,13 @@ Save in `.vscode/mcp.json`:
 
 ### Pi
 
-Save in `~/.pi/agent/mcp.json`:
+Guarde en `~/.pi/agent/mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "sourcerudder": {
-      "command": "/ABSOLUTE/PATH/sourcerudder",
+      "command": "/RUTA/ABSOLUTA/sourcerudder",
       "args": ["-transport", "stdio", "-searxng-url", "http://127.0.0.1:8888"],
       "exposure": "codemode"
     }
@@ -135,11 +135,11 @@ Save in `~/.pi/agent/mcp.json`:
 }
 ```
 
-## Verify the wire contract
+## Verificar el contrato wire
 
-`initialize` echoes a supported requested protocol version (`2025-11-25`, `2025-06-18`, or `2024-11-05`), otherwise returning `2025-11-25`. Version `2025-03-26` is not advertised because it requires receiving JSON-RPC batches. HTTP GET/POST requests with an unsupported `MCP-Protocol-Version` header receive `400`.
+`initialize` devuelve la versión de protocolo solicitada si está admitida (`2025-11-25`, `2025-06-18` o `2024-11-05`); en caso contrario, devuelve `2025-11-25`. La versión `2025-03-26` no se anuncia porque exige recibir lotes JSON-RPC. Las solicitudes HTTP GET/POST con una versión no admitida en el encabezado `MCP-Protocol-Version` reciben `400`.
 
-Restart the client after changing configuration. For HTTP, use the following JSON-RPC request:
+Reinicie el cliente luego de cambiar configuración. Para HTTP use este request JSON-RPC:
 
 ```bash
 curl -fsS \
@@ -149,18 +149,18 @@ curl -fsS \
   http://127.0.0.1:8080/mcp
 ```
 
-The 30 tool names are `search_web`, `search_news`, `search_doc_oficial`, `search_local_index`, `search_github`, `search_github_pr`, `search_github_issue`, `search_stackoverflow`, `search_npm`, `search_nuget`, `search_pypi`, `search_docker_hub`, `search_academic`, `search_reddit`, `search_youtube`, `search_images`, `search_tech_news`, `fetch_url`, `fetch_and_extract`, `fetch_youtube_transcript`, `extract_structured`, `validate_url`, `check_link_status`, `summarize_results`, `deep_research`, `compare_sources`, `get_cached`, `invalidate_cache`, `get_search_history`, and `get_current_date`.
+Las 30 herramientas son `search_web`, `search_news`, `search_doc_oficial`, `search_local_index`, `search_github`, `search_github_pr`, `search_github_issue`, `search_stackoverflow`, `search_npm`, `search_nuget`, `search_pypi`, `search_docker_hub`, `search_academic`, `search_reddit`, `search_youtube`, `search_images`, `search_tech_news`, `fetch_url`, `fetch_and_extract`, `fetch_youtube_transcript`, `extract_structured`, `validate_url`, `check_link_status`, `summarize_results`, `deep_research`, `compare_sources`, `get_cached`, `invalidate_cache`, `get_search_history` y `get_current_date`.
 
-`fetch_url` and `fetch_and_extract` delegate YouTube video URLs to `fetch_youtube_transcript` instead of scraping the watch page; channels, searches, and other URLs are fetched as before. `fetch_youtube_transcript` takes `url`, optional `language`, and optional `maxChars` (default 60000, maximum 400000). A `youtube_blocked` error means YouTube blocked the server IP: do not retry and do not try other fetch tools for that video.
+`fetch_url` y `fetch_and_extract` delegan las URLs de video de YouTube a `fetch_youtube_transcript` en lugar de scrapear la página de visualización; los canales, las búsquedas y las demás URLs se obtienen como antes. `fetch_youtube_transcript` recibe `url`, `language` opcional y `maxChars` opcional (60000 por defecto, máximo 400000). Un error `youtube_blocked` significa que YouTube bloqueó la IP del servidor: no reintente ni pruebe otras herramientas de fetch para ese video.
 
-Each `tools/list` entry also carries `title` and `annotations`, and the search and synthesis tools an `outputSchema` that their `structuredContent` conforms to. A failed call returns `isError: true` with an actionable text message instead of a JSON-RPC error; JSON-RPC errors are reserved for unknown tools and malformed requests. Details are in [configuration](configuration.md). In Pi, `exposure: "codemode"` scripts receive `structuredContent` typed from the `outputSchema`, so filter it in the script and return only what the model needs.
+Cada entrada de `tools/list` trae además `title` y `annotations`, y las herramientas de búsqueda y de síntesis un `outputSchema` que su `structuredContent` cumple. Una llamada fallida devuelve `isError: true` con un mensaje de texto accionable en lugar de un error JSON-RPC; los errores JSON-RPC quedan para herramientas desconocidas y solicitudes mal formadas. El detalle está en [configuration](configuration.es.md). En Pi, los scripts con `exposure: "codemode"` reciben `structuredContent` tipado desde el `outputSchema`: fíltrelo en el script y devuelva solo lo que el modelo necesita.
 
-Keep the returned JSON shape, connector names, and strategy IDs intact. In particular, `search_doc_oficial` returns `official_doc_registry_search` or `official_doc_web_fallback`; the optional local index returns `local_index_lexical` or `local_index_unavailable`; and Reddit uses `searxng_reddit_index`. A `401` means the HTTP credential does not match. Empty or `partial:true` search results can indicate provider degradation rather than an MCP connection failure.
+Conserve el formato JSON devuelto, los nombres de conectores y los strategy IDs. En particular, `search_doc_oficial` devuelve `official_doc_registry_search` u `official_doc_web_fallback`; el índice local opcional devuelve `local_index_lexical` o `local_index_unavailable`; y Reddit usa `searxng_reddit_index`. Un `401` indica que la credencial HTTP no coincide. Resultados vacíos o `partial:true` pueden señalar degradación de proveedor, no una falla de conexión MCP.
 
-## Client references
+## Referencias de clientes
 
 - [Cursor MCP](https://cursor.com/docs/mcp)
 - [OpenCode MCP servers](https://opencode.ai/docs/mcp-servers/)
-- [Pi MCP servers](https://pi.dev/docs/mcp)
+- [Servidores MCP de Pi](https://pi.dev/docs/mcp)
 - [Visual Studio Code MCP configuration](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
 - [Claude Desktop local MCP servers](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)

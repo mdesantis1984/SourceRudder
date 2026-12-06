@@ -1,10 +1,10 @@
 [English](development.md) | [Español](development.es.md)
 
-# SourceRudder development guide
+# Guía de desarrollo de SourceRudder
 
-This guide defines the local development and verification path for SourceRudder 2.0. It does not authorize a production rollout.
+Esta guía define el camino de desarrollo y verificación local para SourceRudder 2.0. No autoriza un despliegue a producción.
 
-## Local setup
+## Preparación local
 
 ```bash
 git clone https://github.com/mdesantis1984/SourceRudder.git
@@ -14,56 +14,56 @@ make build
 ./bin/sourcerudder -transport stdio
 ```
 
-The module is `github.com/mdesantis1984/SourceRudder`; the binary is `sourcerudder`. Use `SOURCERUDDER_AUTH_KEY` for HTTP authentication rather than placing a secret in command arguments:
+El módulo es `github.com/mdesantis1984/SourceRudder`; el binario es `sourcerudder`. Use `SOURCERUDDER_AUTH_KEY` para la autenticación HTTP en lugar de colocar un secreto en argumentos de comando:
 
 ```bash
 export SOURCERUDDER_AUTH_KEY='replace-with-a-local-secret'
 ./bin/sourcerudder -transport http -http-addr :8080
 ```
 
-## Package map
+## Mapa de paquetes
 
-| Path | Responsibility |
+| Ruta | Responsabilidad |
 |---|---|
-| `cmd/sourcerudder` | Binary entry point, flags, transport, and service wiring. |
-| `internal/mcp` | MCP server, HTTP and stdio transports, and protected endpoints. |
-| `internal/auth` | Fail-closed HTTP credential validation. |
-| `internal/connectors` | Search-provider and official-documentation connectors. |
-| `internal/fetch` | Bounded remote retrieval and SSRF protections. |
-| `internal/search` | Planning and connector management. |
-| `internal/cache`, `internal/observability` | Runtime support services. |
-| `pkg/types` | Shared public Go request and response types. |
-| `deploy/qa`, `scripts/quality` | Isolated QA stack and Python quality baseline. |
+| `cmd/sourcerudder` | Punto de entrada del binario, flags, transportes y wiring de servicios. |
+| `internal/mcp` | Servidor MCP, transportes HTTP y stdio, y endpoints protegidos. |
+| `internal/auth` | Validación HTTP de credenciales con fallo cerrado. |
+| `internal/connectors` | Conectores de proveedores de búsqueda y documentación oficial. |
+| `internal/fetch` | Recuperación remota acotada y protecciones SSRF. |
+| `internal/search` | Planificación y administración de conectores. |
+| `internal/cache`, `internal/observability` | Servicios de soporte del runtime. |
+| `pkg/types` | Tipos Go públicos compartidos de requests y responses. |
+| `deploy/qa`, `scripts/quality` | Stack QA aislado y baseline de calidad Python. |
 
-## Verification commands
+## Comandos de verificación
 
-Use a focused test while iterating, then run the full checks:
+Use un test focalizado durante la iteración y luego ejecute los controles completos:
 
 ```bash
-# Focused package test
+# Test focalizado de paquete
 go test ./internal/auth -run TestValidator
 
-# Full Go suite
+# Suite Go completa
 go build ./...
 go vet ./...
 go test ./...
 go test -race ./...
 
-# Python quality suite
+# Suite de calidad Python
 python3 -m unittest discover -s scripts/quality -p 'test_*.py' -v
 
-# Compose schema and interpolation validation; no containers are started
+# Validación de esquema e interpolación Compose; no inicia contenedores
 docker compose -f deploy/qa/docker-compose.yml config --quiet
 ```
 
-Run the standalone Kubernetes-manifest and QA shell tests when the affected scope requires them:
+Ejecute los tests shell independientes de manifiestos Kubernetes y QA cuando el alcance afectado lo requiera:
 
 ```bash
 bash tests/k8s/k8s_deployment_test.sh
 bash tests/qa/qa_scripts_test.sh
 ```
 
-Run the local QA stack only when the change affects it. The lifecycle is intentionally scoped to `sourcerudder-qa`:
+Ejecute el stack QA local solo cuando el cambio lo afecte. El ciclo está deliberadamente limitado a `sourcerudder-qa`:
 
 ```bash
 make qa-up
@@ -71,25 +71,25 @@ make qa-smoke
 make qa-down
 ```
 
-For the live-search baseline, inspect the manifest first and write evidence outside the repository:
+Para el baseline de búsqueda en vivo, revise primero el manifiesto y escriba la evidencia fuera del repositorio:
 
 ```bash
 python3 scripts/quality/live_baseline.py manifest
 python3 scripts/quality/live_baseline.py run --output /tmp/sourcerudder-quality/baseline.json
 ```
 
-To compare the cost (bytes, estimated tokens, latency) and top-result quality (hit@K) of search responses before and after a change, use the fixed corpus runner `scripts/quality/measure_corpus.py` (`validate`, `run`, `compare`); see [`deploy/quality/README.md`](../deploy/quality/README.md).
+Para comparar el costo (bytes, tokens estimados, latencia) y la calidad de los primeros resultados (hit@K) de las respuestas de búsqueda antes y después de un cambio, use el runner de corpus fijo `scripts/quality/measure_corpus.py` (`validate`, `run`, `compare`); vea [`deploy/quality/README.es.md`](../deploy/quality/README.es.md).
 
-## Release gates and review
+## Gates de release y revisión
 
-Before merge, run the applicable checks and record the commands actually run in the pull request. `make release-gate` verifies a clean worktree, the authored line budget, and `go build`, `go vet`, full tests, and race tests. It is a merge-quality gate, not a deployment command.
+Antes del merge, ejecute los controles aplicables y registre en el pull request los comandos realmente ejecutados. `make release-gate` verifica un worktree limpio, el presupuesto de líneas autoradas y `go build`, `go vet`, tests completos y tests de race. Es un gate de calidad para merge, no un comando de despliegue.
 
-Keep changes as reviewable work units: one coherent behavior per commit or pull request, with its tests and documentation. Do not combine unrelated refactors, generated output, or bulk formatting. The release gate applies a 1,000-line authored budget unless an approved, tracked exception applies.
+Mantenga los cambios como unidades de trabajo revisables: un comportamiento coherente por commit o pull request, con sus tests y documentación. No combine refactors no relacionados, salida generada ni formateo masivo. El release gate aplica un presupuesto de 1.000 líneas autoradas salvo que exista una excepción aprobada y registrada.
 
-## Documentation parity
+## Paridad documental
 
-Public contributor, security, and development guides are bilingual. Every paired document begins with visible `English | Español` links. Update both language files in the same change, preserve equivalent meaning, and keep external contracts unchanged: MCP tool names, JSON fields, flags, `sourcerudder`, and `SOURCERUDDER_AUTH_KEY` are not translation targets.
+Las guías públicas de contribución, seguridad y desarrollo son bilingües. Cada documento emparejado comienza con enlaces visibles `English | Español`. Actualice ambos archivos de idioma en el mismo cambio, conserve un significado equivalente y mantenga sin cambios los contratos externos: nombres de herramientas MCP, campos JSON, flags, `sourcerudder` y `SOURCERUDDER_AUTH_KEY` no se traducen.
 
-## Rollback boundary
+## Límite de rollback
 
-Development verification never rolls out production. If an operator needs to recover a deployment, they must restore the previously reviewed immutable image digest and source revision, then verify `/healthz`, MCP initialization, and representative requests in their controlled environment. Preserve the previous digest and revision until the observation window closes; a healthy endpoint alone does not prove the expected binary is running.
+La verificación de desarrollo nunca despliega a producción. Si un operador necesita recuperar un despliegue, debe restaurar el digest inmutable de imagen y la revisión de código previamente aprobados, y luego verificar `/healthz`, inicialización MCP y requests representativos en su entorno controlado. Conserve el digest y la revisión anteriores hasta que cierre la ventana de observación; un endpoint sano por sí solo no prueba que esté ejecutándose el binario esperado.

@@ -1,66 +1,68 @@
 [English](research-surface.md) | [Español](research-surface.es.md)
 
-# Research surface
+# Superficie de investigación
 
-The MCP resource `agent-guide://sourcerudder/wire-contract` documents the stable
-wire contract through `resources/list` and `resources/read`. Search responses
-keep JSON arrays for `results`, `sourcesUsed`, `warnings`, and `errors`;
-`results` is never `null`.
+El recurso MCP `agent-guide://sourcerudder/wire-contract` documenta el contrato
+estable mediante `resources/list` y `resources/read`. Las respuestas de búsqueda
+mantienen arrays JSON para `results`, `sourcesUsed`, `warnings` y `errors`;
+`results` nunca es `null`.
 
-## Tool groups
+## Grupos de herramientas
 
-| Group | Tool names |
+| Grupo | Herramientas |
 |---|---|
-| Search | `search_web`, `search_news`, `search_doc_oficial`, `search_local_index`, `search_github`, `search_github_pr`, `search_github_issue`, `search_stackoverflow`, `search_npm`, `search_nuget`, `search_pypi`, `search_docker_hub`, `search_academic`, `search_reddit`, `search_youtube`, `search_images`, `search_tech_news` |
-| Fetch and validate | `fetch_url`, `fetch_and_extract`, `fetch_youtube_transcript`, `extract_structured`, `validate_url`, `check_link_status` |
-| Synthesis | `summarize_results`, `deep_research`, `compare_sources` |
-| Stateful utilities | `get_cached`, `invalidate_cache`, `get_search_history`, `get_current_date` |
+| Búsqueda | `search_web`, `search_news`, `search_doc_oficial`, `search_local_index`, `search_github`, `search_github_pr`, `search_github_issue`, `search_stackoverflow`, `search_npm`, `search_nuget`, `search_pypi`, `search_docker_hub`, `search_academic`, `search_reddit`, `search_youtube`, `search_images`, `search_tech_news` |
+| Recuperación y validación | `fetch_url`, `fetch_and_extract`, `fetch_youtube_transcript`, `extract_structured`, `validate_url`, `check_link_status` |
+| Síntesis | `summarize_results`, `deep_research`, `compare_sources` |
+| Utilidades con estado | `get_cached`, `invalidate_cache`, `get_search_history`, `get_current_date` |
 
-## Available today
+## Disponible hoy
 
-| Surface | Verified state |
+| Superficie | Estado verificado |
 |---|---|
-| MCP server | 30 registered tools over `stdio` and authenticated HTTP. |
-| Search | 17 source-specific tools with caller-chosen page size and cursor paging. |
-| Retrieval | URL validation, redirect/DNS checks, extraction, retries, and explicit blocked/failure outcomes. |
-| Local research | Immutable operator-curated JSON corpus with no crawling or network fallback. |
-| Operations | Prometheus metrics, health endpoint, Docker Compose, Kubernetes, and systemd assets. |
-| Distribution | Public 3.0.0 archives and GHCR image with checksums, SBOM, provenance, and attestations. |
+| Servidor MCP | 30 herramientas registradas sobre `stdio` y HTTP autenticado. |
+| Búsqueda | 17 herramientas específicas con tamaño de página elegido por quien llama y paginación por cursor. |
+| Recuperación | Validación de URL, controles de redirects/DNS, extracción, reintentos y estados explícitos de bloqueo o fallo. |
+| Investigación local | Corpus JSON inmutable y curado por el operador, sin crawling ni fallback de red. |
+| Operaciones | Métricas Prometheus, health endpoint, Docker Compose, Kubernetes y systemd. |
+| Distribución | Archivos públicos 3.0.0 e imagen GHCR con checksums, SBOM, procedencia y attestations. |
 
-Connectors include SearXNG, the keyless hosted web providers Keenable and Exa
-(the `search_web` fan-out; see [architecture](architecture.md)), GitHub, Stack
-Overflow, npm, NuGet, PyPI, Docker Hub, and the official-documentation
-registry. Relevant strategy IDs remain stable across tools, including
-`official_doc_registry_search`, `official_doc_web_fallback`,
-`local_index_lexical`, and `local_index_unavailable`.
+Los conectores incluyen SearXNG, los proveedores web hosted sin API key
+Keenable y Exa (el fan-out de `search_web`; vea la
+[arquitectura](architecture.es.md)), GitHub, Stack Overflow, npm, NuGet, PyPI,
+Docker Hub y el registro de documentación oficial. Los strategy IDs permanecen
+estables, incluidos `official_doc_registry_search`,
+`official_doc_web_fallback`, `local_index_lexical` y
+`local_index_unavailable`.
 
-## Paging and token savings
+## Paginación y ahorro de tokens
 
-Every search keeps its full result set server-side and returns one page plus
-`resultSetId`, `total` and, while results remain, an opaque `nextCursor`. Pass
-it back as `cursor` to read the next page without a new upstream request (a
-cursor only works with the tool that issued it). Choose `format=compact` with
-`detail=titles`, `snippets` or `full` to get one `title | url | snippet` line
-per result instead of JSON; `structuredContent` always carries the full response.
-Failed calls return `isError: true` with a readable message.
+Cada búsqueda guarda su set completo de resultados en el servidor y devuelve una
+página con `resultSetId`, `total` y, mientras quedan resultados, un `nextCursor`
+opaco. Envíalo como `cursor` para leer la página siguiente sin otra petición al
+proveedor (un cursor solo sirve con la herramienta que lo emitió). Elige
+`format=compact` con `detail=titles`, `snippets` o `full` para recibir una línea
+`title | url | snippet` por resultado en lugar de JSON; `structuredContent`
+siempre trae la respuesta completa. Las llamadas fallidas devuelven
+`isError: true` con un mensaje legible.
 
 ```json
 {"name": "search_web", "arguments": {"query": "golang context cancellation", "maxResults": 20, "format": "compact", "detail": "titles"}}
 {"name": "search_web", "arguments": {"query": "golang context cancellation", "cursor": "<nextCursor>", "format": "compact"}}
 ```
 
-See [Configuration](configuration.md#result-sets-and-paging) and the
-[before/after measurement](quality/search-result-quality-measurement.md).
+Consulta [Configuración](configuration.es.md#sets-de-resultados-y-paginación) y la
+[medición antes/después](quality/search-result-quality-measurement.md).
 
-## Control without black-box claims
+## Control sin promesas de caja negra
 
-- External searches still contact the providers you configure; self-hosted does
-  not mean every request remains inside your network. With the default
-  `WEB_PROVIDERS` (`searxng,keenable,exa`), every `search_web` query is also
-  sent to the third-party services Keenable and Exa; set
-  `WEB_PROVIDERS=searxng` to keep `search_web` on SearXNG only.
-- Local synthesis is deterministic grouping, comparison, and summarization, not
-  an undisclosed LLM call.
-- The local index reads one validated corpus and never crawls your filesystem.
-- URL retrieval validates redirect hops and resolved targets to reduce SSRF
-  exposure while preserving explicit blocked and degraded states.
+- Las búsquedas externas contactan a los proveedores configurados; autoalojado
+  no significa que cada request permanezca dentro de tu red. Con el
+  `WEB_PROVIDERS` por defecto (`searxng,keenable,exa`), cada query de
+  `search_web` también se envía a los servicios de terceros Keenable y Exa;
+  configura `WEB_PROVIDERS=searxng` para que `search_web` use solo SearXNG.
+- La síntesis local agrupa, compara y resume de forma determinista; no realiza
+  una llamada oculta a otro LLM.
+- El índice local lee un único corpus validado y nunca recorre tu filesystem.
+- La recuperación valida redirects y destinos resueltos para reducir exposición
+  a SSRF y conserva estados explícitos de bloqueo y degradación.

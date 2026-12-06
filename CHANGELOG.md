@@ -1,286 +1,317 @@
-# Changelog
+# Historial de Cambios
 
 [English](CHANGELOG.md) | [Español](CHANGELOG.es.md)
 
-All notable SourceRudder changes are documented here.
+Este archivo documenta los cambios relevantes de SourceRudder.
 
-## [Unreleased]
+## [Sin publicar]
 
-### Added
+### Añadido
 
-- `skill/sourcerudder/`: a portable agent skill (SKILL.md plus references)
-  that teaches an AI coding agent to deploy SourceRudder with Compose or
-  systemd, connect an MCP client, verify the deployment (`initialize`,
-  `tools/list` with 30 tools, one `search_web` call) and upgrade or roll it
-  back. The README gained a "Use it from an agent" section with the install
-  symlinks and one prompt.
-- Both READMEs were rewritten to the repository documentation template
-  (Problem and differentiator, Status, Quick proof, Architecture flow, Use it
-  from an agent, Capabilities and limits, Explore the repository, License and
-  release). The architecture diagram now shows the `search_web` fan-out, and
-  Status separates what is implemented, verified, published (`v3.0.0`) and
-  unreleased. Content without a template section moved to
-  `docs/research-surface.md` and `docs/brand.md`.
+- `skill/sourcerudder/`: una skill portable para agentes (SKILL.md más
+  referencias) que enseña a un agente de programación con IA a desplegar
+  SourceRudder con Compose o systemd, conectar un cliente MCP, verificar el
+  despliegue (`initialize`, `tools/list` con 30 herramientas, una llamada a
+  `search_web`) y actualizarlo o hacer rollback. El README ganó una sección
+  «Úsalo desde un agente» con los symlinks de instalación y un único prompt.
+- Ambos README se reescribieron según la plantilla de documentación del
+  repositorio (Problema y diferenciador, Estado, Prueba rápida, Flujo de
+  arquitectura, Úsalo desde un agente, Capacidades y límites, Explora el
+  repositorio, Licencia y release). El diagrama de arquitectura ahora muestra
+  el fan-out de `search_web`, y Estado separa lo implementado, lo verificado,
+  lo publicado (`v3.0.0`) y lo no publicado. El contenido sin sección en la
+  plantilla se movió a `docs/research-surface.md` y `docs/brand.md`.
 
-- `search_web` fans out: it queries SearXNG and the enabled keyless hosted
-  providers (Keenable and the hosted Exa MCP, both without any API key)
-  concurrently and merges the answers — interleaved so no single provider
-  fills the top, deduplicated by canonical URL, with each item's provider in
-  `source` and the contributing providers in `sourcesUsed`. It is a fan-out,
-  not a fallback chain: a failing, slow or rate-limited provider never fails
-  or delays the call; it is skipped for a 60 s cool-down (or the upstream
-  `Retry-After`; Exa reports rate limits inside an HTTP 200) and reported in
-  `warnings`. The provider list is operator-configurable with
-  `-web-providers` / `WEB_PROVIDERS` (default `searxng,keenable,exa`, each
-  entry removable; duplicate names are ignored and a list with no valid
-  provider is logged at startup and falls back to the default). When the
-  hosted providers are enabled, every `search_web` query is sent to those
-  third-party services. A merged answer in which any enabled provider failed
-  or was skipped is not cached, so the provider's results come back as soon
-  as it recovers. `strategy="searxng"`, the stored result set and lazy
-  SearXNG paging are unchanged, and no other tool's behavior changes.
+- `search_web` hace fan-out: consulta en paralelo SearXNG y los proveedores
+  hosted sin API key habilitados (Keenable y el MCP hosted de Exa) y combina
+  las respuestas — intercaladas para que ningún proveedor llene solo el tope,
+  deduplicadas por URL canónica, con el proveedor de cada ítem en `source` y
+  los proveedores que contribuyeron en `sourcesUsed`. Es un fan-out, no una
+  cadena de fallback: un proveedor caído, lento o con rate limit nunca falla
+  ni demora la llamada; se saltea durante un cool-down de 60 s (o el
+  `Retry-After` recibido; Exa informa el rate limit dentro de un HTTP 200) y
+  se informa en `warnings`. La lista de proveedores la configura el operador
+  con `-web-providers` / `WEB_PROVIDERS` (por defecto `searxng,keenable,exa`,
+  cada entrada removible; los nombres duplicados se ignoran y una lista sin
+  ningún proveedor válido se registra en el log al arrancar y vuelve al
+  default). Con los proveedores hosted habilitados, cada query de
+  `search_web` se envía a esos servicios de terceros. Una respuesta combinada
+  en la que algún proveedor habilitado falló o fue salteado no se cachea,
+  así sus resultados vuelven apenas se recupera. `strategy="searxng"`, el set
+  de resultados guardado y la paginación lazy de SearXNG no cambian, y
+  ninguna otra herramienta cambia su comportamiento.
 
-- The shared search `outputSchema` declares the optional result fields
-  `publishedAt`, `engine` and `author`, so codemode and other TypeScript clients
-  see the date, the producing engine and the channel or author in their types.
-- `search_tech_news` MCP tool: technology and software engineering news with no
-  API key, from HN Algolia, Google News RSS search and 19 curated RSS/Atom feeds
-  (read concurrently, 8 s per feed, 12 s overall, cached 30 minutes per feed).
-  Curated items are filtered by the query, results are ranked by match with
-  the sources taking turns inside a tier, HN is always bounded by date, `timeRange` filters by publication date, and failed sources give one
-  summarized warning. Feed content is sanitized and size-capped.
-- `search_news` adds Google News RSS results after the SearXNG ones when SearXNG
-  returns fewer than `maxResults` or answers partly (`language` maps to the Google
-  News edition, `timeRange` to `when:1d/7d/30d/1y`); an RSS failure keeps the SearXNG results
-  and adds a warning.
-- `fetch_youtube_transcript` MCP tool (`url`, optional `language`, optional
-  `maxChars`) that returns a YouTube video transcript with title, channel, date,
-  duration, language, manual/automatic flag, and cache status, through yt-dlp
-  with bgutil PO tokens. Transcripts are cached per video and language, and a
-  429 or bot check yields one `youtube_blocked` error with a short global
-  cooldown, without retries.
-- `fetch_url` and `fetch_and_extract` delegate YouTube video URLs to the
-  transcript service instead of scraping the watch page.
-- `deploy/youtube/` assets: yt-dlp and bgutil installers, a hardened loopback-only
-  `bgutil-pot-provider.service`, a weekly `yt-dlp-update` timer, and new
-  `YTDLP_PATH`, `YTDLP_JS_RUNTIMES`, `YOUTUBE_POT_BASE_URL`, `YOUTUBE_FETCH_POT`, `YOUTUBE_DEFAULT_LANGUAGE`, `YOUTUBE_CACHE_TTL`,
-  `YOUTUBE_BLOCK_COOLDOWN`, `YTDLP_TIMEOUT`, `YOUTUBE_WORK_DIR`, and
-  `YOUTUBE_TRANSCRIPTS` settings documented in the deployment and configuration guides.
-- Result sets: every search tool keeps the full list of results it fetched in an
-  in-process store and returns one page plus `resultSetId`, `total` and, only while
-  results remain, an opaque `nextCursor`. Send `cursor` (the previous `nextCursor`)
-  to read the next page with no upstream request; a cursor only works with the tool
-  that issued it. New flags `-result-set-ttl` (`RESULT_SET_TTL`, default `900`
-  seconds), `-result-set-max-sets` (`RESULT_SET_MAX_SETS`, default `64`) and
-  `-result-set-max-results` (`RESULT_SET_MAX_RESULTS`, default `2000`) bound the store.
-- `summarize_results`, `deep_research` and `compare_sources` accept `resultSetId`
-  instead of `results`, so the list is not sent back. If both are given, `results`
-  wins with a warning; an unknown or expired ID returns `result_set_not_found`.
-- Lazy next-page fetch for `search_web`: paging past the stored set requests the next
-  SearXNG page (at most one extra request per call, at most 5 SearXNG pages per set,
-  only URLs not already stored are added).
-- Search tools accept `format` (`json` default, or `compact`: one `title | url | snippet`
-  line per result) and `detail` (`titles`, `snippets` default, or `full`; only with
-  `format=compact`) to save tokens.
-- Every `tools/call` result carries `structuredContent` (the full typed response) next
-  to one text block. Tools now declare a `title` and `annotations`, and the search
-  and synthesis tools declare an `outputSchema` that `structuredContent` conforms to.
-- Search quality corpus (`scripts/quality/corpus/search_quality.json`) and
-  `scripts/quality/measure_corpus.py` (`validate`, `run`, `compare`) to compare
-  bytes, estimated tokens, latency and top-result quality before and after a change;
-  results are in `docs/quality/search-result-quality-measurement.md`.
-- `search_web` returns the SearXNG `answers`, `infoboxes` (`{title, content, url}`),
-  `suggestions` and `corrections` of the first page as optional response fields
-  (omitted when empty, sanitized to single lines of at most 500 characters,
-  cached with the search, declared in the shared `outputSchema` and printed as
-  labeled lines with `format=compact`).
-- SearXNG-backed searches called with `timeRange` that return no results add the
-  warning `timeRange: SearXNG skips engines without date filtering; retry without
-  timeRange for undated results`; there is no automatic retry.
+- El `outputSchema` compartido de búsqueda declara los campos opcionales
+  `publishedAt`, `engine` y `author`, para que codemode y otros clientes
+  TypeScript vean en sus tipos la fecha, el motor y el canal o autor.
+- Herramienta MCP `search_tech_news`: noticias de tecnología e ingeniería de
+  software sin clave de API, desde HN Algolia, la búsqueda RSS de Google News y 19
+  feeds RSS/Atom curados (se leen en paralelo, 8 s por feed, 12 s en total, caché
+  de 30 minutos por feed). Los ítems curados se filtran por la consulta, el orden
+  es por coincidencia con las fuentes turnándose dentro de cada nivel, HN siempre
+  se acota por fecha, `timeRange` filtra por fecha de publicación y las
+  fuentes caídas dan un único warning resumido. El contenido de los feeds se
+  sanea y tiene tope de tamaño.
+- `search_news` agrega resultados RSS de Google News después de los de SearXNG
+  cuando SearXNG devuelve menos de `maxResults` o responde en parte (`language`
+  elige la edición de Google News, `timeRange` pasa a `when:1d/7d/30d/1y`); si falla el RSS
+  se conservan los resultados de SearXNG y se agrega un warning.
+- Herramienta MCP `fetch_youtube_transcript` (`url`, `language` opcional,
+  `maxChars` opcional) que devuelve la transcripción de un video de YouTube con
+  título, canal, fecha, duración, idioma, indicador manual/automática y estado
+  de caché, mediante yt-dlp con PO tokens de bgutil. Las transcripciones se
+  cachean por video e idioma, y un 429 o verificación anti-bot produce un único
+  error `youtube_blocked` con un cooldown global corto, sin reintentos.
+- `fetch_url` y `fetch_and_extract` delegan las URLs de video de YouTube al
+  servicio de transcripciones en lugar de scrapear la página de visualización.
+- Activos en `deploy/youtube/`: instaladores de yt-dlp y bgutil, un
+  `bgutil-pot-provider.service` endurecido y solo en loopback, un timer semanal
+  `yt-dlp-update` y las nuevas variables `YTDLP_PATH`, `YTDLP_JS_RUNTIMES`,
+  `YOUTUBE_POT_BASE_URL`, `YOUTUBE_FETCH_POT`, `YOUTUBE_DEFAULT_LANGUAGE`, `YOUTUBE_CACHE_TTL`, `YOUTUBE_BLOCK_COOLDOWN`,
+  `YTDLP_TIMEOUT`, `YOUTUBE_WORK_DIR` y `YOUTUBE_TRANSCRIPTS`, documentadas en las
+  guías de despliegue y configuración.
+- Sets de resultados: cada herramienta de búsqueda guarda en un almacén en proceso
+  la lista completa de resultados que obtuvo y devuelve una página con `resultSetId`,
+  `total` y, solo mientras quedan resultados, un `nextCursor` opaco. Enviar `cursor`
+  (el `nextCursor` anterior) lee la página siguiente sin ninguna petición al
+  proveedor; un cursor solo sirve con la herramienta que lo emitió. Nuevos flags
+  `-result-set-ttl` (`RESULT_SET_TTL`, por defecto `900` segundos),
+  `-result-set-max-sets` (`RESULT_SET_MAX_SETS`, por defecto `64`) y
+  `-result-set-max-results` (`RESULT_SET_MAX_RESULTS`, por defecto `2000`) acotan el almacén.
+- `summarize_results`, `deep_research` y `compare_sources` aceptan `resultSetId` en
+  lugar de `results`, así no hay que reenviar la lista. Si se pasan ambos, gana
+  `results` con una advertencia; un ID desconocido o vencido devuelve `result_set_not_found`.
+- Carga perezosa de la página siguiente en `search_web`: paginar más allá del set
+  guardado pide la siguiente página de SearXNG (como máximo una petición extra por
+  llamada, como máximo 5 páginas de SearXNG por set, y solo se agregan URLs que no estaban guardadas).
+- Las herramientas de búsqueda aceptan `format` (`json` por defecto, o `compact`: una
+  línea `title | url | snippet` por resultado) y `detail` (`titles`, `snippets` por
+  defecto, o `full`; solo con `format=compact`) para ahorrar tokens.
+- Cada resultado de `tools/call` trae `structuredContent` (la respuesta tipada
+  completa) junto a un bloque de texto. Las herramientas declaran `title` y
+  `annotations`, y las de búsqueda y síntesis un `outputSchema` que cumple
+  `structuredContent`.
+- Corpus de calidad de búsqueda (`scripts/quality/corpus/search_quality.json`) y
+  `scripts/quality/measure_corpus.py` (`validate`, `run`, `compare`) para comparar
+  bytes, tokens estimados, latencia y calidad de los primeros resultados antes y
+  después de un cambio; los resultados están en
+  `docs/quality/search-result-quality-measurement.md`.
+- `search_web` devuelve los `answers`, `infoboxes` (`{title, content, url}`),
+  `suggestions` y `corrections` de SearXNG de la primera página como campos
+  opcionales de la respuesta (se omiten si están vacíos, se sanean a líneas
+  simples de hasta 500 caracteres, se cachean con la búsqueda, figuran en el
+  `outputSchema` compartido y se imprimen como líneas con etiqueta con
+  `format=compact`).
+- Las búsquedas respaldadas por SearXNG llamadas con `timeRange` que no devuelven
+  resultados agregan el warning `timeRange: SearXNG skips engines without date
+  filtering; retry without timeRange for undated results`; no hay reintento
+  automático.
 
-### Changed
+### Cambiado
 
-- `search_youtube` searches YouTube directly with yt-dlp
-  (`--flat-playlist --dump-single-json ytsearchN:<query>`, the way
-  music.thiscloud.com.ar does) and adds channel (`author`), duration, view count
-  and description to the `snippet`, plus `publishedAt` when yt-dlp reports one.
-  It reuses the transcript service's yt-dlp binary, timeout and block cooldown.
-  SearXNG (`youtube,brave`) stays as the fallback when yt-dlp is missing, fails,
-  times out or finds nothing, with a warning naming the reason. A call with
-  `timeRange` goes straight to SearXNG (`ytsearch` has no date filter), and
-  `YOUTUBE_TRANSCRIPTS=off` keeps the old SearXNG-only behavior.
-- `search_academic` requests the SearXNG engines `arxiv`, `crossref`, `openalex`,
-  `pubmed`, `semantic scholar` and `openairepublications` with no category (it
-  was `categories=science` plus `arxiv,duckduckgo`), and accepts openalex.org,
-  europepmc.org, ncbi.nlm.nih.gov, openaire.eu and crossref.org result URLs.
-- The server now registers 30 MCP tools (was 28).
-- The default fetch User-Agent is now a desktop Chrome string
-  (`fetch.DefaultUserAgent`) instead of `SourceRudder/3.0.0`, because many sites
-  reject self-identified bot agents. An explicit `FETCH_USER_AGENT` is used unchanged.
-- The systemd and Kubernetes deployment templates no longer pin `FETCH_USER_AGENT`,
-  so the browser default applies; `scripts/release-readiness.sh` now fails if a
-  template sets it. Operators can still set `FETCH_USER_AGENT` explicitly.
-- Tool descriptions no longer mislead callers: `search_news` does not claim a
-  `timeRange=week` filter, `deep_research`, `summarize_results`, and
-  `compare_sources` state that they only synthesize the `results` passed in, and
-  `maxResults` states its real default and cap.
-- GitHub (repositories, pull requests, issues) and StackOverflow searches that
-  succeed with zero results retry once with a shortened query: qualifiers such as
-  `repo:` are kept, English and Spanish stopwords are dropped, and the first four
-  terms remain. The response keeps the original `query` and adds the warning
-  `query relaxed: <shortened query>`. Errors (429, 4xx, 5xx, transport) are never
-  retried. Empty or partial GitHub and StackOverflow responses are cached for at
-  most 30 seconds.
-- `search_web` returns up to 20 results when `maxResults` is omitted (was 10;
-  explicit values are honored, capped at 100), removes duplicate URLs, and
-  requests SearXNG page 2 once when page 1 has fewer results than requested. A
-  failed page 2 keeps the page-1 results with a warning.
-- SearXNG-backed searches cache zero-result responses for at most 30 seconds,
-  like degraded ones, so a transient empty answer is not served for the full TTL.
-- Search tools no longer truncate on the caller's behalf: `maxResults` is the page
-  size, and connectors keep every unique result they fetched. `academic` and
-  `youtube` now fill up to `maxResults` after filtering. Result order is unchanged.
-- The default text of a result is minified JSON (the same value as before, without
-  indentation), about 13% smaller on a 20-result `search_web` response.
-- **Breaking:** tool execution, argument and business errors (for example
-  `invalid_cursor: ...`, `result_set_not_found: ...`, unknown `format`, upstream
-  failures) now return a normal result with `isError: true` and an actionable text
-  message instead of JSON-RPC error `-32603`. JSON-RPC errors remain only for unknown
-  tools and malformed requests.
-- **Breaking:** `offset` and `resultSetId` on search tools are retired in favor of
-  `cursor` and `nextCursor`; `offset` and `hasMore` are not returned. The call still
-  runs as a new search and the response warns
+- `search_youtube` busca en YouTube directamente con yt-dlp
+  (`--flat-playlist --dump-single-json ytsearchN:<consulta>`, como lo hace
+  music.thiscloud.com.ar) y suma canal (`author`), duración, vistas y descripción
+  al `snippet`, más `publishedAt` cuando yt-dlp informa una fecha. Reutiliza el
+  binario, el timeout y el cooldown de bloqueo del servicio de transcripciones.
+  SearXNG (`youtube,brave`) queda como respaldo cuando yt-dlp falta, falla, agota
+  el tiempo o no encuentra nada, con un warning que nombra el motivo. Una llamada
+  con `timeRange` va directo a SearXNG (`ytsearch` no filtra por fecha) y
+  `YOUTUBE_TRANSCRIPTS=off` mantiene el comportamiento anterior solo con SearXNG.
+- `search_academic` pide a SearXNG los motores `arxiv`, `crossref`, `openalex`,
+  `pubmed`, `semantic scholar` y `openairepublications` sin categoría (antes
+  `categories=science` más `arxiv,duckduckgo`), y acepta URLs de resultado de
+  openalex.org, europepmc.org, ncbi.nlm.nih.gov, openaire.eu y crossref.org.
+- El servidor ahora registra 30 herramientas MCP (antes 28).
+- El User-Agent predeterminado del fetcher ahora es el de Chrome de escritorio
+  (`fetch.DefaultUserAgent`) en lugar de `SourceRudder/3.0.0`, porque muchos sitios
+  rechazan agentes que se identifican como bot. Un `FETCH_USER_AGENT` explícito se usa sin cambios.
+- Las plantillas de despliegue de systemd y Kubernetes ya no fijan
+  `FETCH_USER_AGENT`, por lo que se aplica el valor por defecto de navegador;
+  `scripts/release-readiness.sh` ahora falla si una plantilla lo define. Los
+  operadores pueden seguir definiendo `FETCH_USER_AGENT` explícitamente.
+- Las descripciones de las herramientas ya no confunden: `search_news` no promete un
+  filtro `timeRange=week`, `deep_research`, `summarize_results` y `compare_sources`
+  aclaran que solo sintetizan los `results` recibidos, y `maxResults` indica su
+  valor predeterminado y su tope reales.
+- Las búsquedas de GitHub (repositorios, pull requests, issues) y StackOverflow
+  que responden bien pero con cero resultados se reintentan una vez con una consulta
+  más corta: se conservan los calificadores como `repo:`, se quitan las palabras
+  vacías en inglés y español, y quedan los primeros cuatro términos. La respuesta
+  conserva la `query` original y agrega la advertencia
+  `query relaxed: <consulta acortada>`. Los errores (429, 4xx, 5xx, transporte)
+  nunca se reintentan. Las respuestas vacías o parciales de GitHub y StackOverflow
+  se cachean como máximo 30 segundos.
+- `search_web` devuelve hasta 20 resultados cuando se omite `maxResults` (antes
+  10; los valores explícitos se respetan, con tope de 100), quita URLs duplicadas y
+  pide una vez la página 2 de SearXNG cuando la página 1 trae menos resultados de
+  los pedidos. Si la página 2 falla, se conservan los resultados de la página 1 con
+  una advertencia.
+- Las búsquedas mediante SearXNG cachean las respuestas sin resultados como máximo
+  30 segundos, igual que las degradadas, para no servir un vacío transitorio
+  durante todo el TTL.
+- Las herramientas de búsqueda ya no recortan por quien llama: `maxResults` es el
+  tamaño de página y los conectores conservan cada resultado único que obtuvieron.
+  `academic` y `youtube` ahora completan hasta `maxResults` después de filtrar. El
+  orden de los resultados no cambia.
+- El texto predeterminado de un resultado es JSON minificado (el mismo valor que
+  antes, sin indentación), cerca de un 13 % menor en una respuesta de `search_web`
+  con 20 resultados.
+- **Incompatible:** los errores de ejecución, de argumentos y de negocio de las
+  herramientas (por ejemplo `invalid_cursor: ...`, `result_set_not_found: ...`,
+  `format` desconocido, fallos del proveedor) ahora devuelven un resultado normal
+  con `isError: true` y un mensaje de texto accionable en lugar del error JSON-RPC
+  `-32603`. Los errores JSON-RPC quedan solo para herramientas desconocidas y
+  solicitudes mal formadas.
+- **Incompatible:** `offset` y `resultSetId` en las herramientas de búsqueda quedan
+  retirados a favor de `cursor` y `nextCursor`; `offset` y `hasMore` ya no se
+  devuelven. La llamada igual se ejecuta como una búsqueda nueva y la respuesta avisa
   `offset and resultSetId are no longer supported; page with cursor=<nextCursor>`.
-  `resultSetId` stays valid on the synthesis tools. `SearchRequest.Offset` was removed
-  from `pkg/types`.
-- Paging a `search_web` set to its end may return one extra empty page, because the
-  last SearXNG page is only known to be empty after it is fetched.
-- `tools/list` is larger (about 22.9 KB to 43.1 KB) because of `title`, `annotations`
-  and `outputSchema`; clients that load every schema up front pay for it once.
+  `resultSetId` sigue siendo válido en las herramientas de síntesis.
+  `SearchRequest.Offset` se eliminó de `pkg/types`.
+- Paginar un set de `search_web` hasta el final puede devolver una página vacía
+  extra, porque solo al pedir la última página de SearXNG se sabe que está vacía.
+- `tools/list` es más grande (de unos 22,9 KB a 43,1 KB) por `title`, `annotations`
+  y `outputSchema`; los clientes que cargan todos los esquemas de entrada lo pagan una vez.
 
-### Security
+### Seguridad
 
-- Upgraded the Go toolchain to 1.27.4 and `github.com/klauspost/compress` to
-  v1.20.4, fixing GO-2026-6809 (crypto/x509), GO-2026-6859 (net/http), and
-  GO-2026-6865 (klauspost/compress) reported by govulncheck.
-- CI and the release gate run on the private Proxmox VM102 runner
-  (`private-sourcerudder`); pull requests from forks stay on GitHub-hosted
-  runners so untrusted code never reaches it. The PR policy check, CodeQL
-  (memory) and releases (Docker daemon access) run on GitHub-hosted runners.
+- Se actualizó el toolchain de Go a 1.27.4 y `github.com/klauspost/compress` a
+  v1.20.4, lo que corrige GO-2026-6809 (crypto/x509), GO-2026-6859 (net/http) y
+  GO-2026-6865 (klauspost/compress) informadas por govulncheck.
+- CI y el release gate corren en el runner privado de Proxmox VM102
+  (`private-sourcerudder`); los pull requests desde forks siguen en runners de
+  GitHub para que el código no confiable nunca llegue a él. El check de política
+  de PR, CodeQL (memoria) y las releases (acceso al daemon de Docker) corren en
+  runners de GitHub.
 
-### Fixed
+### Corregido
 
-- Search results whose URL has no host (for example the cloaked
-  `http:///go/v1/...` links some engines return, searxng#6967) are removed from
-  every search tool, including pages fetched lazily with a cursor; the response
-  warns how many were removed. `search_local_index` keeps its `local-index://`
-  URLs.
-- With safe search on, adult results are removed and the response warns how
-  many: well-known adult domains and their subdomains, adult brands under any
-  TLD or joined with `-` (`xvideos.es`, `m-xnxx.com`), adult TLDs (`.xxx`,
-  `.adult`, `.porn`, `.sex`, `.sexy`), host labels containing `porn` (except
-  Pornic and pornography research) or the tokens `xxx`, `nsfw`, `hentai`, and
-  titles with `porn`, `porno`, `xxx`, `nsfw` or `hentai` as a whole word.
-  Snippets are never matched.
-- `safeSearch` now defaults to true (moderate) when the caller omits it; an
-  explicit `safeSearch: false` keeps it off and disables the adult filter. The
-  cursor pages keep the value of the original search.
-- A call with only a `cursor` is valid: `query` is no longer required in the
-  search tool input schemas. A call with neither `query` nor `cursor` returns
-  `invalid_arguments: provide query or cursor`.
-- A cursor page keeps the page size of the first page unless the call sends its
-  own `maxResults` (it returned the tool default before).
-- `deep_research` and `summarize_results` cap `confidence` by
-  the number of distinct result hosts (1 host 0.3, 2 hosts 0.5, 3-4 hosts 0.75,
-  5 or more 0.9), so a long list from one source no longer reads as 0.9.
-- HN Algolia, Google News RSS, npm, PyPI, NuGet and Docker Hub requests retry
-  once after 500 ms on a network error, HTTP 429 or 5xx; other 4xx answers,
-  curated feeds, GitHub and StackOverflow (rate-limited APIs) are not retried.
-- SearXNG-backed web, news, YouTube, images, academic, and Reddit searches now
-  cap degraded-response caching at 30 seconds (or the configured TTL if shorter),
-  while healthy responses retain the configured TTL. Versioned cache keys include
-  request parameters such as language, safe search, time range, and effective limit.
-- SearXNG results now retain upstream provenance in an optional `engine` field;
-  existing `source`, partial-result warnings, and metrics remain unchanged.
-- `initialize` now negotiates the MCP protocol version instead of always
-  returning `2024-11-05`: it echoes supported requests (`2025-11-25`,
-  `2025-06-18`, `2024-11-05`) and otherwise returns `2025-11-25`. HTTP GET/POST
-  requests with an unsupported `MCP-Protocol-Version` header receive `400`.
-- HTTP shutdown now ends open `GET /mcp` Server-Sent Events streams immediately
-  instead of waiting for the shutdown timeout, while in-flight POST requests
-  still finish.
-- Stored result sets no longer share mutable slices with callers (a data race when
-  concurrent paging with a different query appended warnings into the same array),
-  and the `intent:` warning no longer aliases the connector response's warnings.
+- Los resultados cuya URL no tiene host (por ejemplo los enlaces ocultos
+  `http:///go/v1/...` que devuelven algunos motores, searxng#6967) se eliminan en
+  todas las herramientas de búsqueda, también en las páginas pedidas de forma
+  diferida con un cursor; la respuesta avisa cuántos se eliminaron.
+  `search_local_index` conserva sus URL `local-index://`.
+- Con safe search activo se eliminan los resultados para adultos y la respuesta
+  avisa cuántos: dominios para adultos conocidos y sus subdominios, marcas para
+  adultos con cualquier TLD o unidas con `-` (`xvideos.es`, `m-xnxx.com`), TLD
+  para adultos (`.xxx`, `.adult`, `.porn`, `.sex`, `.sexy`), etiquetas del host
+  que contienen `porn` (salvo Pornic y la investigación sobre pornografía) o los
+  tokens `xxx`, `nsfw`, `hentai`, y títulos con `porn`, `porno`, `xxx`, `nsfw` o
+  `hentai` como palabra completa. Los fragmentos nunca se evalúan.
+- `safeSearch` ahora vale true (moderado) por defecto cuando quien llama lo
+  omite; un `safeSearch: false` explícito lo mantiene apagado y desactiva el
+  filtro de dominios para adultos. Las páginas por cursor conservan el valor de
+  la búsqueda original.
+- Una llamada solo con `cursor` es válida: `query` ya no es obligatorio en los
+  esquemas de entrada de las herramientas de búsqueda. Una llamada sin `query`
+  ni `cursor` devuelve `invalid_arguments: provide query or cursor`.
+- Una página por cursor conserva el tamaño de la primera página salvo que la
+  llamada envíe su propio `maxResults` (antes devolvía el valor por defecto de
+  la herramienta).
+- `deep_research` y `summarize_results` limitan `confidence`
+  según la cantidad de hosts distintos de los resultados (1 host 0,3; 2 hosts 0,5;
+  3-4 hosts 0,75; 5 o más 0,9), de modo que una lista larga de una sola fuente ya
+  no figura con 0,9.
+- Las peticiones a HN Algolia, Google News RSS, npm, PyPI, NuGet y Docker Hub se
+  reintentan una vez tras 500 ms ante un error de red, HTTP 429 o 5xx; el resto
+  de los 4xx, los feeds curados, GitHub y StackOverflow (APIs con límite de
+  consultas) no se reintentan.
+- Las búsquedas web, noticias, YouTube, imágenes, académicas y Reddit mediante
+  SearXNG limitan la caché de respuestas degradadas a 30 segundos (o al TTL
+  configurado si es menor); las respuestas sanas conservan el TTL configurado.
+  Las claves versionadas incluyen parámetros como idioma, búsqueda segura,
+  rango temporal y límite efectivo de resultados.
+- Los resultados SearXNG conservan la procedencia en un campo opcional `engine`;
+  `source`, las advertencias de resultados parciales y las métricas no cambian.
+- `initialize` ahora negocia la versión de protocolo MCP en lugar de devolver
+  siempre `2024-11-05`: devuelve la versión solicitada si está admitida
+  (`2025-11-25`, `2025-06-18`, `2024-11-05`) y, en caso contrario, `2025-11-25`.
+  Las solicitudes HTTP GET/POST con una versión no admitida en el encabezado
+  `MCP-Protocol-Version` reciben `400`.
+- El apagado HTTP ahora cierra de inmediato los flujos Server-Sent Events
+  abiertos de `GET /mcp` en lugar de esperar el tiempo límite de apagado; las
+  solicitudes POST en curso siguen completándose.
+- Los sets de resultados guardados ya no comparten slices mutables con quien llama
+  (una carrera de datos cuando la paginación concurrente con otra consulta agregaba
+  advertencias al mismo array), y la advertencia `intent:` ya no comparte memoria
+  con las advertencias de la respuesta del conector.
 
-### Security
+### Seguridad
 
-- Build with Go 1.26.9 to pick up standard library fixes in `crypto/tls`,
-  `net/http`, `net/textproto`, and `os` reported by `govulncheck`
-  (GO-2026-6603 to GO-2026-6617).
+- Se compila con Go 1.26.9 para incorporar las correcciones de la biblioteca
+  estándar en `crypto/tls`, `net/http`, `net/textproto` y `os` informadas por
+  `govulncheck` (GO-2026-6603 a GO-2026-6617).
 
-### Documentation
+### Distribución y documentación
 
-- Added Pi native HTTP and local stdio configuration to the MCP client guide,
-  including tool exposure and connection verification.
+- Se agregó la configuración de Pi por HTTP nativo y stdio local a la guía de
+  clientes MCP, incluida la exposición de herramientas y la verificación de
+  conexión.
 
 ## [3.0.0] - 2026-09-12
 
-### Breaking changes
+### Cambios incompatibles
 
-### Removed
+### Eliminado
 
-- Retired the optional IA_Recuerdo observation forwarder, including its CLI
-  flags, `MEMORY_*` environment variables, deployment settings, and synchronous
-  outbound requests. The obsolete integration was removed so any future
-  persistence capability can be designed deliberately; no replacement is part
-  of this change. The 28 MCP tools and in-process search history are unchanged.
+- Se retiró el envío opcional de observaciones a IA_Recuerdo, incluidos sus
+  flags de CLI, variables de entorno `MEMORY_*`, configuración de despliegue y
+  requests salientes síncronos. La integración obsoleta se eliminó para que una
+  futura capacidad de persistencia pueda diseñarse de forma deliberada; este
+  cambio no incluye un reemplazo. Las 28 tools MCP y el historial de búsquedas
+  en proceso permanecen sin cambios.
 
-### Fixed
+### Corregido
 
-- Wired HTTP request counters and per-source search latency histograms into the
-  production MCP request path so `/metrics` reflects real traffic.
-- Bound the distributable systemd unit to loopback by default so dual-stack
-  hosts do not expose the unauthenticated health endpoint on every interface.
+- Se conectaron los contadores de requests HTTP y los histogramas de latencia
+  por fuente a la ruta MCP de producción para que `/metrics` refleje tráfico real.
+- La unidad systemd distribuible ahora se enlaza a loopback por defecto para que
+  hosts dual-stack no expongan el endpoint de salud sin autenticación en todas
+  las interfaces.
 
-### Distribution and documentation
+### Distribución y documentación
 
-- Added the complete SourceRudder visual identity and indigo campaign asset set.
-- Made release automation derive artifact, image, and deployment versions from
-  the reviewed `Makefile` version while release readiness rejects mismatched
-  tags and missing release notes.
+- Se incorporaron la identidad visual completa de SourceRudder y el conjunto de
+  recursos de campaña índigo.
+- La automatización de release ahora deriva las versiones de archivos, imágenes
+  y despliegues desde la versión revisada en `Makefile`; release readiness rechaza
+  tags inconsistentes y notas de release ausentes.
 
 ## [2.0.0] - 2026-09-11
 
-### Breaking identity changes
+### Cambios de identidad incompatibles
 
-- Renamed the product, command, service, Compose project, Kubernetes resources,
-  Go module, repository target, MCP guide URI, environment prefix, User-Agent,
-  and Prometheus metric prefix to SourceRudder identities.
-- Replaced `IA_BUSCAR_AUTH_KEY` and `IA_BUSCAR_PORT` with
-  `SOURCERUDDER_AUTH_KEY` and `SOURCERUDDER_PORT`.
-- See [Migration to 2.0](MIGRATION-TO-2.0.md) for upgrade and rollback steps.
+- Se renombraron el producto, comando, servicio, proyecto Compose, recursos de
+  Kubernetes, módulo Go, repositorio objetivo, URI de guía MCP, prefijo de
+  entorno, User-Agent y prefijo de métricas Prometheus a identidades
+  SourceRudder.
+- `IA_BUSCAR_AUTH_KEY` y `IA_BUSCAR_PORT` fueron reemplazadas por
+  `SOURCERUDDER_AUTH_KEY` y `SOURCERUDDER_PORT`.
+- Consulte [Migración a 2.0](MIGRATION-TO-2.0.es.md) para los pasos de
+  actualización y reversión.
 
-### Preserved contracts
+### Contratos preservados
 
-- Kept MCP tool names, JSON fields, connector names, and strategy identifiers
-  stable across the major-version migration.
-- Kept historical IA_Buscar releases under the rights already granted by MIT.
+- Los nombres de tools MCP, campos JSON, conectores e identificadores de
+  estrategia permanecen estables durante la migración de versión mayor.
+- Las releases históricas de IA_Buscar conservan los derechos ya otorgados por
+  MIT.
 
-### Operations and supply chain
+### Operación y cadena de suministro
 
-- Added digest-pinned external container images, bounded Compose/systemd
-  resources, loopback development ports, non-root runtime execution, and
-  deployment contract checks.
-- Added a gated release workflow for cross-platform archives, checksums,
-  provenance attestations, multi-platform GHCR images, SBOM, and immutable
-  deployment assets.
-- Confirmed MIT as the active SourceRudder 2.0.0 license and made release
-  readiness verify the exact approved license before publication.
+- Se agregaron imágenes externas fijadas por digest, recursos acotados en
+  Compose/systemd, puertos de desarrollo en loopback, ejecución sin privilegios
+  y checks de contratos de despliegue.
+- Se agregó un workflow de release con gates para archivos multiplataforma,
+  checksums, attestations de procedencia, imágenes GHCR multiplataforma, SBOM y
+  artefactos de despliegue inmutables.
+- Se confirmó MIT como licencia activa de SourceRudder 2.0.0 y se hizo que
+  release readiness verifique la licencia aprobada exacta antes de publicar.
 
-### Documentation
+### Documentación
 
-- Added canonical English documentation with Spanish companion files for
-  setup, migration, security, development, configuration, operations,
-  deployment, architecture, MCP clients, quality, acknowledgements, and
-  rollback.
+- Se agregó documentación canónica en inglés con archivos equivalentes en
+  español para instalación, migración, seguridad, desarrollo, configuración,
+  operaciones, despliegue, arquitectura, clientes MCP, calidad, agradecimientos
+  y reversión.

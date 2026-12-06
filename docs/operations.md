@@ -1,10 +1,10 @@
-# Operations
+# Operaciones
 
 [English](operations.md) | [Español](operations.es.md)
 
-Operate SourceRudder as separate layers: the MCP process, local SearXNG, the hosted `search_web` providers (Keenable and Exa), and the direct external providers. A healthy process does not prove every provider is healthy.
+Opere SourceRudder como capas separadas: el proceso MCP, SearXNG local, los proveedores hosted de `search_web` (Keenable y Exa) y los proveedores externos directos. Un proceso sano no demuestra que cada proveedor esté sano.
 
-## Daily verification
+## Verificación diaria
 
 ```bash
 curl --fail http://127.0.0.1:8080/healthz
@@ -13,30 +13,30 @@ curl --fail --silent \
   http://127.0.0.1:8080/metrics
 ```
 
-Then initialize an MCP client, run `tools/list` (expect 30 tools), and test one `search_web` call (it fans out to SearXNG and the enabled hosted providers; a skipped provider appears in `warnings` and `sourcesUsed` lists the ones that answered), one direct-provider search such as `search_stackoverflow`, and `search_local_index` when it is required. Review `partial`, `warnings`, `errors`, and `strategy` before treating an empty result as an incident.
+Luego inicialice un cliente MCP, ejecute `tools/list` (deben ser 30 herramientas) y pruebe una llamada a `search_web` (hace fan-out a SearXNG y a los proveedores hosted habilitados; un proveedor salteado aparece en `warnings` y `sourcesUsed` lista los que respondieron), una búsqueda de proveedor directo como `search_stackoverflow` y `search_local_index` si es obligatoria. Revise `partial`, `warnings`, `errors` y `strategy` antes de declarar un incidente por resultados vacíos.
 
-## HTTP surface
+## Superficie HTTP
 
-| Route | Authentication | Use |
+| Ruta | Autenticación | Uso |
 |---|---:|---|
-| `GET /healthz` | No | Process liveness/readiness. |
-| `POST /mcp` | Yes | MCP JSON-RPC. |
-| `GET /mcp` | Yes | SSE stream with 15-second keepalives. |
-| `GET /metrics` | Yes | Prometheus metrics. |
+| `GET /healthz` | No | Liveness/readiness del proceso. |
+| `POST /mcp` | Sí | JSON-RPC MCP. |
+| `GET /mcp` | Sí | Stream SSE con keepalive cada 15 segundos. |
+| `GET /metrics` | Sí | Métricas Prometheus. |
 
-`POST /mcp` accepts at most 1 MiB. HTTP shutdown allows 10 seconds after `SIGINT` or `SIGTERM`. Protected routes fail closed when `SOURCERUDDER_AUTH_KEY` is missing or wrong.
+`POST /mcp` admite hasta 1 MiB. El apagado HTTP tiene un plazo de 10 segundos tras `SIGINT` o `SIGTERM`. Las rutas protegidas operan fail-closed si `SOURCERUDDER_AUTH_KEY` falta o es incorrecta.
 
-## Metrics and alerts
+## Métricas y alertas
 
-Prometheus also exposes standard Go and process collectors. SourceRudder metrics are:
+Prometheus también expone collectors estándar de Go y proceso. Las métricas de SourceRudder son:
 
-| Metric | Labels | Meaning |
+| Métrica | Labels | Significado |
 |---|---|---|
-| `sourcerudder_http_requests_total` | `method`, `path`, `status` | HTTP request count. |
-| `sourcerudder_search_latency_seconds` | `source` | Search latency histogram. |
-| `sourcerudder_search_degraded_total` | `source`, `kind` | Upstream degradation surfaced by a search response. |
+| `sourcerudder_http_requests_total` | `method`, `path`, `status` | Conteo de requests HTTP. |
+| `sourcerudder_search_latency_seconds` | `source` | Histograma de latencia de búsqueda. |
+| `sourcerudder_search_degraded_total` | `source`, `kind` | Degradación upstream expuesta en la respuesta. |
 
-Alert on unavailable probes, sustained increases in degraded searches, proxy-observed latency/errors, repeated restarts, and local-index load failures. Set thresholds from your own traffic; this repository does not define universal SLOs.
+Configure alertas por probes no disponibles, aumentos sostenidos de búsquedas degradadas, latencia/errores del proxy, reinicios repetidos y errores de carga del índice local. Defina umbrales con su tráfico; el repositorio no establece SLOs universales.
 
 ## Logs
 
@@ -46,35 +46,35 @@ journalctl -u sourcerudder --since '30 minutes ago' -f
 kubectl logs deployment/sourcerudder -n sourcerudder --tail=200 -f
 ```
 
-Logs may contain queries and URLs. Treat them as sensitive operational data and apply appropriate access, retention, and redaction controls.
+Los logs pueden contener consultas y URLs. Trátelos como datos operativos sensibles, con controles apropiados de acceso, retención y redacción.
 
-## Update and rollback
+## Actualización y rollback
 
 ```bash
 git fetch --all --prune
-git checkout '<reviewed-sha>'
+git checkout '<sha-revisado>'
 docker compose build --pull sourcerudder
 docker compose up -d
 curl --fail http://127.0.0.1:8080/healthz
 ```
 
-After an update, verify `initialize`, `tools/list`, and representative searches. To roll back, check out the previous known-good SHA, rebuild `sourcerudder`, start Compose, and repeat those checks. For Kubernetes, restore the prior immutable image reference; for systemd, restore the binary, `BINARY_SHA256`, rendered unit, `VERSION`, and `IMAGE` from the same release bundle.
+Tras actualizar, verifique `initialize`, `tools/list` y búsquedas representativas. Para rollback, vuelva al SHA conocido, reconstruya `sourcerudder`, inicie Compose y repita los chequeos. En Kubernetes restaure la referencia inmutable anterior; en systemd restaure el binario, `BINARY_SHA256`, la unidad renderizada, `VERSION` e `IMAGE` del mismo bundle de release.
 
-## YouTube transcripts runbook
+## Runbook de transcripciones de YouTube
 
-- `youtube_blocked`: YouTube rate-limited or bot-checked the server IP. SourceRudder starts a global cooldown (15 minutes by default, `YOUTUBE_BLOCK_COOLDOWN`) and does not cache the failure. Do not retry; wait, then try one video again.
-- `youtube_unavailable`: transcripts are disabled (`YOUTUBE_TRANSCRIPTS=off`) or `YTDLP_PATH` does not resolve to a working yt-dlp.
-- `youtube_timeout` or `youtube_error`: check `journalctl -u sourcerudder`, `systemctl status bgutil-pot-provider`, and `curl -fsS http://127.0.0.1:4416/ping`.
-- A yt-dlp update can break extraction; see "YouTube transcripts" in [deployment](deployment.md) for the timer and a manual update.
+- `youtube_blocked`: YouTube aplicó límite de tasa o verificación anti-bot a la IP del servidor. SourceRudder inicia un cooldown global (15 minutos por defecto, `YOUTUBE_BLOCK_COOLDOWN`) y no cachea el fallo. No reintente; espere y pruebe de nuevo con un solo video.
+- `youtube_unavailable`: las transcripciones están deshabilitadas (`YOUTUBE_TRANSCRIPTS=off`) o `YTDLP_PATH` no apunta a un yt-dlp funcional.
+- `youtube_timeout` o `youtube_error`: revise `journalctl -u sourcerudder`, `systemctl status bgutil-pot-provider` y `curl -fsS http://127.0.0.1:4416/ping`.
+- Una actualización de yt-dlp puede romper la extracción; consulte «Transcripciones de YouTube» en [despliegue](deployment.es.md) para el timer y la actualización manual.
 
-## Incident triage
+## Triage de incidentes
 
-1. Preserve relevant logs and deployment identity (SHA, image, configuration, UTC time).
-2. Rotate `SOURCERUDDER_AUTH_KEY` and any exposed credentials.
-3. Separate MCP-process, SearXNG, and provider failures.
-4. Check `strategy`, `partial`, `warnings`, and `errors`; Reddit degradation comes from local SearXNG's public index path, and a `search_web` warning naming `keenable` or `exa` means that hosted provider failed or was rate limited and is skipped for a cool-down without failing the call.
-5. Roll back only to a verified revision when that reduces risk.
+1. Conserve logs e identidad de despliegue (SHA, imagen, configuración y hora UTC).
+2. Rote `SOURCERUDDER_AUTH_KEY` y cualquier credencial expuesta.
+3. Separe fallas del proceso MCP, SearXNG y proveedores.
+4. Revise `strategy`, `partial`, `warnings` y `errors`; la degradación de Reddit llega desde el índice público local de SearXNG, y un warning de `search_web` que nombra `keenable` o `exa` significa que ese proveedor hosted falló o recibió rate limit y se saltea durante un cool-down sin hacer fallar la llamada.
+5. Vuelva a una revisión verificada solo cuando reduzca riesgo.
 
-The cache and search history are per-process and non-durable. `MEMORY_*` delivery is optional and best effort; it is not an audit trail. Back up deployment references, proxy/firewall configuration, managed secrets, local-index corpus and checksum, and any customized SearXNG configuration—not the in-memory cache.
+La caché y el historial son por proceso y no durables. La entrega `MEMORY_*` es opcional y best effort; no es una auditoría. Respalde referencias de despliegue, proxy/firewall, secretos gestionados, corpus/checksum del índice local y configuración SearXNG personalizada; no la caché en memoria.
 
-See [Configuration](configuration.md) and [Security](../SECURITY.md).
+Ver [Configuración](configuration.es.md) y [Seguridad](../SECURITY.es.md).

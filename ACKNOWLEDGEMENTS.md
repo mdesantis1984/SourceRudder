@@ -1,23 +1,23 @@
 [English](ACKNOWLEDGEMENTS.md) | [Español](ACKNOWLEDGEMENTS.es.md)
 
-# Acknowledgements
+# Reconocimientos
 
-SourceRudder gratefully recognizes the open-source communities and ecosystems that make this project possible, including:
+SourceRudder agradece a las comunidades y ecosistemas de código abierto que hacen posible este proyecto, entre ellos:
 
-- [Go](https://go.dev/) and its standard-library and module ecosystem.
-- [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) and its interoperability community.
-- [SearXNG](https://searxng.org/) for metasearch capabilities.
-- [GitHub](https://github.com/) and the public developer ecosystem that supports code and issue research.
-- The package, registry, documentation, academic, community, and media ecosystems accessed through the project's connectors.
+- [Go](https://go.dev/) y su ecosistema de biblioteca estándar y módulos.
+- [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) y su comunidad de interoperabilidad.
+- [SearXNG](https://searxng.org/) por las capacidades de metabúsqueda.
+- [GitHub](https://github.com/) y el ecosistema público de desarrolladores que permite investigar código e issues.
+- Los ecosistemas de paquetes, registros, documentación, investigación académica, comunidad y medios a los que acceden los conectores del proyecto.
 
-## Community recognition
+## Reconocimiento a la comunidad
 
-[![Official Gentle-AI banner](docs/assets/brand/gentle-ai-banner.webp)](https://gentlemanprogramming.com/)
+[![Banner oficial de Gentle-AI](docs/assets/brand/gentle-ai-banner.webp)](https://gentlemanprogramming.com/)
 
-SourceRudder also recognizes [Gentleman Programming](https://gentlemanprogramming.com/), the [Gentleman Programming GitHub community](https://github.com/Gentleman-Programming), and [Alan Buscaglia](https://www.linkedin.com/in/alanbuscaglia/) for educational work centered on stronger developer foundations.
+SourceRudder también reconoce a [Gentleman Programming](https://gentlemanprogramming.com/), la [comunidad de Gentleman Programming en GitHub](https://github.com/Gentleman-Programming) y [Alan Buscaglia](https://www.linkedin.com/in/alanbuscaglia/) por su trabajo educativo centrado en bases más sólidas para desarrolladores.
 
-These acknowledgements are credits, not an endorsement or a statement of affiliation. Dependencies and external services retain their own terms and licenses.
+Estos reconocimientos son créditos, no un respaldo ni una declaración de afiliación. Las dependencias y los servicios externos conservan sus propios términos y licencias.
 
-## License status
+## Estado de la licencia
 
-SourceRudder 2.0.0 and the historical IA_Buscar line are distributed under the [MIT License](LICENSE). Existing MIT grants remain valid for every recipient of those copies.
+SourceRudder 2.0.0 y la línea histórica IA_Buscar se distribuyen bajo la [Licencia MIT](LICENSE). Las concesiones MIT existentes siguen vigentes para cada receptor de esas copias.

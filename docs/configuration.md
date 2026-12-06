@@ -1,108 +1,78 @@
-# Configuration
+# Configuración
 
 [English](configuration.md) | [Español](configuration.es.md)
 
-SourceRudder 3.0.0 runs as `sourcerudder`. Configure it with flags, environment variables, and deployment manifests. Explicit non-empty flags take precedence over environment values, then built-in defaults.
+SourceRudder 3.0.0 se ejecuta como `sourcerudder`. Se configura con flags, variables de entorno y manifiestos de despliegue. Los flags no vacíos tienen prioridad sobre el entorno y luego sobre los valores predeterminados.
 
-## Quick path
+## Inicio rápido
 
 ```bash
-export SOURCERUDDER_AUTH_KEY='replace-with-a-secret'
+export SOURCERUDDER_AUTH_KEY='reemplazar-por-un-secreto'
 sourcerudder -transport http -http-addr :8080
 ```
 
-Keep secrets out of command arguments in deployed environments. `SOURCERUDDER_AUTH_KEY` is preferred to `-auth-key` because process listings and shell history can expose flags.
+En servidores, use `SOURCERUDDER_AUTH_KEY` antes que `-auth-key` para no exponer secretos en el historial de shell ni en listados de procesos.
 
-## Runtime settings
+## Ajustes de runtime
 
-| Flag | Default | Purpose |
+| Flag | Predeterminado | Uso |
 |---|---|---|
-| `-transport` | `stdio` | `stdio` or `http`; another value stops startup. |
-| `-http-addr` | `:8080` | HTTP listen address. |
-| `-searxng-url` | `SEARXNG_URL` or `http://localhost:8888` | Local SearXNG endpoint. |
-| `-web-providers` | `WEB_PROVIDERS` or `searxng,keenable,exa` | Comma-separated `search_web` providers; each entry (including `searxng`) can be removed. `keenable` and `exa` are keyless hosted services queried concurrently with SearXNG and merged into one result list; when enabled, every `search_web` query is sent to those third-party services outside the LAN. A failing or rate-limited provider is skipped for a 60 s cool-down (or the upstream `Retry-After`) and reported in `warnings`. Duplicate names are ignored; a list with no valid provider is logged at startup and falls back to the default `searxng,keenable,exa`. No API key is read. |
-| `-cache-ttl` | `300` | In-process cache TTL in seconds. |
-| `-fetch-timeout-ms` | `FETCH_TIMEOUT_MS` or `30000` | Fetch timeout in milliseconds. |
-| `-auth-key` | empty | Overrides `SOURCERUDDER_AUTH_KEY`. |
-| `-local-index-path` | empty | Overrides `LOCAL_INDEX_PATH`. |
-| `-result-set-ttl` | `RESULT_SET_TTL` or `900` | Seconds a stored search result set stays pageable by `cursor`. |
-| `-result-set-max-sets` | `RESULT_SET_MAX_SETS` or `64` | Maximum stored result sets; the oldest are evicted first. |
-| `-result-set-max-results` | `RESULT_SET_MAX_RESULTS` or `2000` | Maximum results held across all stored sets; the oldest sets are evicted first. |
+| `-transport` | `stdio` | `stdio` o `http`; otro valor detiene el arranque. |
+| `-http-addr` | `:8080` | Dirección de escucha HTTP. |
+| `-searxng-url` | `SEARXNG_URL` o `http://localhost:8888` | Endpoint SearXNG local. |
+| `-web-providers` | `WEB_PROVIDERS` o `searxng,keenable,exa` | Proveedores de `search_web` separados por coma; cada entrada (incluida `searxng`) se puede quitar. `keenable` y `exa` son servicios hosted sin API key consultados en paralelo con SearXNG y combinados en una sola lista; al habilitarlos, cada query de `search_web` se envía a esos servicios de terceros fuera de la LAN. Un proveedor caído o con rate limit se saltea durante un cool-down de 60 s (o el `Retry-After` recibido) y se informa en `warnings`. Los nombres duplicados se ignoran; una lista sin ningún proveedor válido se registra en el log al arrancar y vuelve al default `searxng,keenable,exa`. No se lee ninguna API key. |
+| `-cache-ttl` | `300` | TTL de caché en proceso, en segundos. |
+| `-fetch-timeout-ms` | `FETCH_TIMEOUT_MS` o `30000` | Timeout de fetch, en milisegundos. |
+| `-auth-key` | vacío | Reemplaza `SOURCERUDDER_AUTH_KEY`. |
+| `-local-index-path` | vacío | Reemplaza `LOCAL_INDEX_PATH`. |
+| `-result-set-ttl` | `RESULT_SET_TTL` o `900` | Segundos durante los que un set de resultados guardado se puede paginar con `cursor`. |
+| `-result-set-max-sets` | `RESULT_SET_MAX_SETS` o `64` | Máximo de sets guardados; se expulsan primero los más antiguos. |
+| `-result-set-max-results` | `RESULT_SET_MAX_RESULTS` o `2000` | Máximo de resultados guardados entre todos los sets; se expulsan primero los sets más antiguos. |
 
-## Environment and Compose
+## Entorno y Compose
 
-| Variable | Default | Effect |
+| Variable | Predeterminado | Efecto |
 |---|---|---|
-| `SOURCERUDDER_AUTH_KEY` | empty | Credential for HTTP `/mcp` and `/metrics`. An empty key fails closed: every protected request is rejected. |
-| `SOURCERUDDER_PORT` | `8080` in Compose | Loopback host port published by Compose. It does not replace `-http-addr`. |
-| `SEARXNG_URL` | `http://localhost:8888` | SearXNG backend URL. |
-| `WEB_PROVIDERS` | `searxng,keenable,exa` | `search_web` provider list; `-web-providers` wins when set. Enabled hosted providers (`keenable`, `exa`) receive every `search_web` query. Duplicate names are ignored; an empty or all-invalid list falls back to the default. |
-| `FETCH_USER_AGENT` | Desktop Chrome User-Agent (`fetch.DefaultUserAgent`) | Fetch User-Agent. Many sites reject self-identified bot agents; an explicit value is used unchanged. |
-| `FETCH_TIMEOUT_MS` | `30000` | Fetch timeout; `-fetch-timeout-ms` wins when positive. |
-| `FETCH_MAX_REDIRECTS` | `5` | Maximum validated redirects. |
-| `FETCH_MAX_ATTEMPTS` | `3` | Maximum fetch attempts. |
-| `LOCAL_INDEX_PATH` | empty | Enables `search_local_index`. |
-| `RESULT_SET_TTL` | `900` | Result-set lifetime in seconds; `-result-set-ttl` wins when set. Non-positive values fall back to the default. |
-| `RESULT_SET_MAX_SETS` | `64` | Maximum stored result sets; `-result-set-max-sets` wins when set. |
-| `RESULT_SET_MAX_RESULTS` | `2000` | Maximum stored results in total; `-result-set-max-results` wins when set. |
-| `YOUTUBE_TRANSCRIPTS` | enabled | `off` disables `fetch_youtube_transcript`, the YouTube delegation in `fetch_url` / `fetch_and_extract` and the direct yt-dlp search of `search_youtube` (SearXNG only). |
-| `YTDLP_PATH` | `yt-dlp` | yt-dlp executable. The systemd unit sets `/opt/yt-dlp/bin/yt-dlp`. |
-| `YTDLP_JS_RUNTIMES` | empty | JavaScript runtime passed to yt-dlp as `RUNTIME[:PATH]`. The systemd unit sets `node:/opt/nodejs/bin/node`. |
-| `YOUTUBE_POT_BASE_URL` | empty (plugin default `http://127.0.0.1:4416`) | bgutil PO token server URL. |
-| `YOUTUBE_FETCH_POT` | `always` | yt-dlp `youtube:fetch_pot` policy (`always`, `auto`, `never`). `always` also sends a PO token with the player request; with `auto`, a flagged IP gets "Sign in to confirm you're not a bot" before yt-dlp asks bgutil for a token. |
-| `YOUTUBE_DEFAULT_LANGUAGE` | _(empty)_ | Language code (e.g. `es`) used as the requested transcript language when a call omits it, notably `fetch_url` and `fetch_and_extract`, which have no language argument. An explicit `language` always wins; an invalid value is ignored. Set it because YouTube's declared spoken language can differ from the title's language for auto-dubbed videos (e.g. a Spanish title reported as `ar`). |
-| `YOUTUBE_CACHE_TTL` | `168h` | Transcript cache TTL per video and language. |
-| `YOUTUBE_BLOCK_COOLDOWN` | `15m` | Global pause on YouTube requests after a 429 or bot check. |
-| `YTDLP_TIMEOUT` | `2m` | Timeout of each yt-dlp invocation. |
-| `YOUTUBE_WORK_DIR` | empty (`TMPDIR`) | Scratch directory for yt-dlp output. |
+| `SOURCERUDDER_AUTH_KEY` | vacío | Credencial para `/mcp` y `/metrics`. Vacía implica rechazo total de rutas protegidas. |
+| `SOURCERUDDER_PORT` | `8080` en Compose | Puerto host loopback publicado por Compose; no reemplaza `-http-addr`. |
+| `SEARXNG_URL` | `http://localhost:8888` | URL backend de SearXNG. |
+| `WEB_PROVIDERS` | `searxng,keenable,exa` | Lista de proveedores de `search_web`; `-web-providers` tiene prioridad. Los proveedores hosted habilitados (`keenable`, `exa`) reciben cada query de `search_web`. Los nombres duplicados se ignoran; una lista vacía o toda inválida vuelve al default. |
+| `FETCH_USER_AGENT` | User-Agent de Chrome de escritorio (`fetch.DefaultUserAgent`) | User-Agent del fetcher. Muchos sitios rechazan agentes que se identifican como bot; un valor explícito se usa sin cambios. |
+| `FETCH_TIMEOUT_MS` | `30000` | Timeout de fetch; un `-fetch-timeout-ms` positivo tiene prioridad. |
+| `FETCH_MAX_REDIRECTS` | `5` | Máximo de redirecciones validadas. |
+| `FETCH_MAX_ATTEMPTS` | `3` | Máximo de intentos de fetch. |
+| `LOCAL_INDEX_PATH` | vacío | Habilita `search_local_index`. |
+| `RESULT_SET_TTL` | `900` | Vida del set de resultados en segundos; `-result-set-ttl` tiene prioridad. Un valor no positivo vuelve al predeterminado. |
+| `RESULT_SET_MAX_SETS` | `64` | Máximo de sets de resultados guardados; `-result-set-max-sets` tiene prioridad. |
+| `RESULT_SET_MAX_RESULTS` | `2000` | Máximo total de resultados guardados; `-result-set-max-results` tiene prioridad. |
+| `YOUTUBE_TRANSCRIPTS` | habilitado | `off` deshabilita `fetch_youtube_transcript`, la delegación de YouTube en `fetch_url` / `fetch_and_extract` y la búsqueda directa con yt-dlp de `search_youtube` (solo SearXNG). |
+| `YTDLP_PATH` | `yt-dlp` | Ejecutable de yt-dlp. La unidad systemd usa `/opt/yt-dlp/bin/yt-dlp`. |
+| `YTDLP_JS_RUNTIMES` | vacío | Runtime de JavaScript que se pasa a yt-dlp como `RUNTIME[:RUTA]`. La unidad systemd usa `node:/opt/nodejs/bin/node`. |
+| `YOUTUBE_POT_BASE_URL` | vacío (por defecto del plugin `http://127.0.0.1:4416`) | URL del servidor de PO tokens bgutil. |
+| `YOUTUBE_FETCH_POT` | `always` | Política `youtube:fetch_pot` de yt-dlp (`always`, `auto`, `never`). `always` también envía un PO token con la solicitud al reproductor; con `auto`, una IP marcada recibe "Sign in to confirm you're not a bot" antes de que yt-dlp pida un token a bgutil. |
+| `YOUTUBE_DEFAULT_LANGUAGE` | _(vacío)_ | Código de idioma (p. ej. `es`) que se usa como idioma solicitado de la transcripción cuando una llamada lo omite, en particular `fetch_url` y `fetch_and_extract`, que no tienen argumento de idioma. Un `language` explícito siempre tiene prioridad; un valor inválido se ignora. Conviene definirla porque el idioma hablado que declara YouTube puede diferir del idioma del título en videos con doblaje automático (p. ej. un título en español reportado como `ar`). |
+| `YOUTUBE_CACHE_TTL` | `168h` | TTL de la caché de transcripciones por video e idioma. |
+| `YOUTUBE_BLOCK_COOLDOWN` | `15m` | Pausa global de solicitudes a YouTube tras un 429 o verificación anti-bot. |
+| `YTDLP_TIMEOUT` | `2m` | Timeout de cada invocación de yt-dlp. |
+| `YOUTUBE_WORK_DIR` | vacío (`TMPDIR`) | Directorio temporal para la salida de yt-dlp. |
 
-Use a local, ignored `.env` file with restrictive permissions.
+Use un `.env` local, ignorado por Git y con permisos restrictivos.
 
-## Result sets and paging
+### Noticias: Google News RSS y `search_tech_news`
 
-Every search tool keeps the full list of results it obtained in an in-process store and returns one page with `resultSetId`, `total` and, only while results remain, `nextCursor`. `maxResults` is the page size chosen by the caller, not a cap on what is kept. Send `cursor` (the `nextCursor` of a previous response, plus the `query` and any `maxResults` you want) to read the next page without any upstream request; a cursor only works with the tool that issued it (another tool returns `invalid_cursor: cursor was issued by <tool>`), a malformed one returns `invalid_cursor: <reason>`, `offset` and `resultSetId` are retired on search tools (the call still runs and the response warns `offset and resultSetId are no longer supported; page with cursor=<nextCursor>`), and an unknown or expired set returns `result_set_not_found`. The store is per process and not durable: a restart or an eviction invalidates IDs. Memory use is bounded by `-result-set-max-results` (2,000 results by default), so size it for the replica.
+`search_news` consulta primero SearXNG. Cuando SearXNG devuelve menos resultados que `maxResults`, o responde solo en parte, el servidor agrega a continuación resultados de la búsqueda RSS de Google News (`https://news.google.com/rss/search?q=<consulta>&hl=..&gl=..&ceid=..`). Un `language` que empieza con `es` usa `es-419` / `AR`; cualquier otro usa `en-US` / `US`. `timeRange` pasa a `when:1d`, `when:7d`, `when:30d` o `when:1y` (`when:1m` no devuelve nada en Google News) dentro de la consulta. Los resultados se deduplican por URL y por título normalizado, y sus puntajes siguen decreciendo después de los de SearXNG. Si falla la solicitud RSS, se conservan los resultados de SearXNG y la respuesta lleva el warning `google news rss supplement failed: <motivo>`. La `url` de los resultados de Google News es un enlace de redirección de `news.google.com` (el feed no trae la URL del medio); `source` es el medio.
 
-For `search_web`, paging past the end of the stored set can fetch more: when `cursor` points at the end of a set whose SearXNG source may have more results, the server requests the next SearXNG page (`pageno`), appends only URLs not already stored, and returns them. Each such call makes at most one extra upstream request, never at search time, and a set reads at most 5 SearXNG pages in total (search-time pages included). `nextCursor` is omitted once the 5th page is read, when a page adds no new URLs, or when the result budget is full (a warning says so). The query, `language`, `timeRange` and `safeSearch` of the original search are reused. If the extra page fails, the response is empty with a warning and the same cursor can be retried. Other search tools never fetch lazily: their `nextCursor` is omitted at the end of the stored set.
+`search_tech_news` cubre noticias de tecnología e ingeniería de software sin clave de API. Lee tres tipos de fuente en paralelo:
 
-Search results are filtered before they are stored or returned, on the first page and on pages fetched lazily: results whose URL is not an `http(s)` URL with a host (cloaked engine links such as `http:///go/v1/...`) are always removed, except in `search_local_index`, which keeps its `local-index://` URLs. When `safeSearch` is on, adult results are removed too: well-known adult domains and subdomains, adult brands under any TLD or joined with `-`, adult TLDs (`.xxx`, `.adult`, `.porn`, `.sex`, `.sexy`), host labels containing `porn` (except Pornic and pornography research) or the tokens `xxx`, `nsfw`, `hentai`, and titles with `porn`, `porno`, `xxx`, `nsfw` or `hentai` as a whole word (snippets are never inspected). `safeSearch` defaults to `true` (moderate, SearXNG `safesearch=1`) when omitted; `safeSearch: false` turns it off and disables the adult filter. Each removal adds a response warning with the count (`removed N results without a valid URL host (cloaked engine links, searxng#6967)`, `removed N results from adult domains (safe search)`).
+- HN Algolia (`https://hn.algolia.com/api/v1/search`, solo stories). La `url` del resultado es el enlace de la story, o la página del ítem de HN si no tiene; el `snippet` lleva puntos y comentarios y el enlace a la discusión de HN.
+- Búsqueda RSS de Google News, como arriba.
+- 19 feeds RSS/Atom curados (InfoQ, Martin Fowler, The Pragmatic Engineer, ByteByteGo, Netflix TechBlog, Cloudflare, GitHub Engineering, Stack Overflow Blog, AWS Architecture, Google Developers, The New Stack, Go Blog, Ars Technica, TechCrunch, The Verge, Wired, The Register, Xataka, Genbeta), en una sola tabla de `internal/connectors/technews.go`.
 
-A call needs `query` or `cursor`: with only a `cursor` it reads the next page, and with neither it returns `invalid_arguments: provide query or cursor`. A cursor page keeps the page size of the first page unless the call sends `maxResults` (capped at 100).
+Se leen como máximo 6 feeds a la vez, cada uno con 8 s de límite y 12 s para toda la búsqueda; cada feed procesado se cachea 30 minutos. Los ítems curados se filtran por la consulta: palabras sin distinguir tildes ni mayúsculas en título y resumen, con todas las palabras significativas; si nada coincide con todas, se devuelven los que coinciden con alguna, con un warning. El orden es por fuerza de coincidencia; dentro de la misma fuerza las fuentes se turnan (cada una conserva su orden: HN por relevancia, las demás de la más nueva a la más vieja), así ninguna llena sola la página. Las consultas a HN siempre llevan un piso de fecha: la ventana de `timeRange`, o los últimos 365 días sin `timeRange`, porque HN ordena por relevancia y puntos y sus primeros resultados serían de hace años. `timeRange` filtra por fecha de publicación y descarta los ítems sin fecha. Las fuentes que fallan producen un único warning resumido, por ejemplo `tech news: 2 of 21 sources failed: hn algolia, cloudflare blog`; la respuesta es `partial` solo cuando fallan HN y Google News. Cada resultado trae `engine` y `source` con el nombre de la fuente, `type` `news`, `publishedAt` y, si el feed lo informa, `author`. El contenido de los feeds no es confiable: se quita el HTML, se colapsan los espacios, cada campo tiene tope y el cuerpo de un feed se limita a 2 MiB.
 
-`summarize_results`, `deep_research` and `compare_sources` accept `resultSetId` (the value a search tool returned) instead of `results`, so the list is not sent back. The stored set is read locally, with no network request. If both are given, `results` wins and the response carries the warning `resultSetId ignored: results were provided in the same call; results win`. An unknown or expired ID returns an error result: `result_set_not_found: <id> (expired or unknown; run the search again)`.
+## Autenticación HTTP
 
-### Result format
-
-Every `tools/call` result carries `structuredContent` (the full typed response, always a JSON object) and exactly one text block. The search tools accept two optional arguments for that text: `format` is `json` (default; the same value as `structuredContent`, minified) or `compact` (one line per result, `title | url | snippet`, with `resultSetId`, `total` and `nextCursor` in a header line), and `detail` (only with `format=compact`) is `titles`, `snippets` (default) or `full`. `structuredContent` is the full response in both formats. Some clients show the model only the text and cut text over about 20 KB, so for large pages use `format=compact` with `detail=titles`. An unknown `format` or `detail` value is rejected with an argument error that lists the allowed values.
-
-Tool metadata and errors follow MCP 2025-11-25. `tools/list` gives every tool a short `title` and `annotations` (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`; clients treat them as hints, not guarantees). Search and fetch tools are read-only and open-world; the synthesis tools (`summarize_results`, `deep_research`, `compare_sources`), `search_local_index` and the local state tools (`get_cached`, `invalidate_cache`, `get_search_history`, `get_current_date`) are closed-world. The 17 search tools share one `outputSchema` (the search response: `query`, `results[]` with required `title`, `url` and `source` plus `snippet`, `total`, and the optional `resultSetId`, `nextCursor`, `partial`, `warnings`, `errors`, `answers`, `infoboxes`, `suggestions`, `corrections`; it is deliberately slim to save tokens in `tools/list`, and `structuredContent` keeps its other fields) and the three synthesis tools share another; every `structuredContent` they return conforms to it, so clients can type it (Pi codemode scripts can filter it before anything reaches the model). The other tools declare no `outputSchema`.
-
-### SearXNG extras and `timeRange`
-
-`search_web` also returns what SearXNG sends next to the results on its first page: `answers` (strings, for example a hash or a definition), `infoboxes` (`[{title, content, url}]`, a knowledge panel such as a Wikipedia summary), `suggestions` (related queries) and `corrections` (spelling fixes). Each field is omitted when SearXNG sent nothing. Every string is one trimmed line (CR, LF, U+2028 and U+2029 become spaces, whitespace is collapsed, at most 500 characters), and empty or duplicate entries are dropped. They are part of the search, so they are cached with it and repeat on every page read with `cursor`. With `format=compact` they are one labeled line each (`answer:`, `infobox: title | content | url`, `suggestions:`, `corrections:`) after the results and before the warnings, in every `detail`.
-
-When a SearXNG-backed search (`search_web`, `search_news`, `search_images`, `search_academic`, `search_youtube`, `search_reddit`) is called with `timeRange` and returns no results, the response carries the warning `timeRange: SearXNG skips engines without date filtering; retry without timeRange for undated results`. SearXNG silently drops every engine that cannot filter by date, so an empty answer can mean "no dated results", not "no results". The server does not retry on its own. The warning is not added when the call failed outright; it does not mark the response `partial`.
-
-`search_youtube` searches YouTube directly with the same yt-dlp the transcripts use (`yt-dlp --flat-playlist --dump-single-json ytsearchN:<query>`, one argv element after `--`, no shell; N is `maxResults`, at most 50; at most 30 s per search, `YTDLP_TIMEOUT` if shorter; stdout capped at 1 MiB). Results carry `engine`/`source` `yt-dlp`, `author` (channel) and a `snippet` of channel, duration, view count and description, plus `publishedAt` when yt-dlp reports a date (flat search results usually do not). Channels, playlists, live and upcoming entries and entries without id or title are skipped. SearXNG (`engines=youtube,brave`) is the fallback when yt-dlp is missing, fails, times out, is blocked by YouTube (429 or bot check; the transcript cooldown applies) or returns nothing: the response then carries the warning `yt-dlp search failed, used SearXNG fallback: <reason>` or `yt-dlp search returned no results, used SearXNG fallback`, is not `partial`, and is cached for 30 s only. `ytsearch` has no date filter, so a call with `timeRange` skips yt-dlp and goes straight to SearXNG, with the `timeRange` warning above when it returns nothing. With `YOUTUBE_TRANSCRIPTS=off` the tool is SearXNG-only, as before.
-
-`search_academic` asks SearXNG for the engines `arxiv`, `crossref`, `openalex`, `pubmed`, `semantic scholar` and `openairepublications` (no category), the six that answered on the production instance; engines that are blocked or time out there are not requested.
-
-A failed tool call is a normal result, `{"content":[{"type":"text","text":"<message>"}],"isError":true}` with no `structuredContent`, so the model can read the message and retry. This covers argument validation (unknown `format` or `detail`, `invalid_cursor: <reason>`, wrong argument types), business errors (`result_set_not_found: <id> ...`) and upstream or handler failures. JSON-RPC errors remain only for protocol failures: an unknown tool (`-32602`), malformed JSON or malformed `tools/call` params, and an unsupported protocol version.
-
-### News: Google News RSS and `search_tech_news`
-
-`search_news` asks SearXNG first. When SearXNG returns fewer results than `maxResults`, or answers only partly, the server adds Google News RSS search results after them (`https://news.google.com/rss/search?q=<query>&hl=..&gl=..&ceid=..`). `language` starting with `es` uses `es-419` / `AR`; anything else uses `en-US` / `US`. `timeRange` becomes `when:1d`, `when:7d`, `when:30d` or `when:1y` (`when:1m` returns nothing on Google News) in the query. Results are deduplicated by URL and by normalized title, and their scores keep decreasing after the SearXNG ones. If the RSS request fails, the SearXNG results are kept and the response carries the warning `google news rss supplement failed: <reason>`. The result `url` of Google News items is a `news.google.com` redirect link (the publisher URL is not in the feed); `source` is the publisher.
-
-`search_tech_news` covers technology and software engineering news with no API key. It reads three kinds of source in parallel:
-
-- HN Algolia (`https://hn.algolia.com/api/v1/search`, stories only). The result `url` is the story link, or the HN item page when the story has none; the `snippet` carries points and comments and the HN discussion link.
-- Google News RSS search, as above.
-- 19 curated RSS/Atom feeds (InfoQ, Martin Fowler, The Pragmatic Engineer, ByteByteGo, Netflix TechBlog, Cloudflare, GitHub Engineering, Stack Overflow Blog, AWS Architecture, Google Developers, The New Stack, Go Blog, Ars Technica, TechCrunch, The Verge, Wired, The Register, Xataka, Genbeta), kept in one table in `internal/connectors/technews.go`.
-
-At most 6 feeds are fetched at once, each with an 8 s timeout and 12 s for the whole search; each parsed feed is cached for 30 minutes. Curated items are filtered by the query: accent- and case-insensitive words in title and summary, all significant words required; if nothing matches all of them, items matching any word are returned with a warning. Results are ranked by match strength; inside the same strength the sources take turns (each keeps its own order: HN its relevance order, the others newest first), so no single source fills the page. HN requests always carry a date floor: the `timeRange` window, or the last 365 days without `timeRange`, because HN ranks by relevance and points and its top hits would otherwise be years old. `timeRange` filters by publication date and drops undated items. Failed sources produce one summarized warning, for example `tech news: 2 of 21 sources failed: hn algolia, cloudflare blog`; the response is `partial` only when both HN and Google News fail. Each result has `engine` and `source` set to the source name, `type` `news`, `publishedAt` and, when the feed gives one, `author`. Feed content is untrusted: HTML is stripped, whitespace collapsed and every field capped, and a feed body is limited to 2 MiB.
-
-## HTTP authentication
-
-`/healthz` is public. `/mcp` and `/metrics` require either header:
+`/healthz` es pública. `/mcp` y `/metrics` aceptan:
 
 ```http
 X-Api-Key: <key>
@@ -112,13 +82,13 @@ X-Api-Key: <key>
 Authorization: Bearer <key>
 ```
 
-`X-Api-Key` takes precedence when both are sent. Missing, empty, or invalid credentials return `401`; HTTP is intentionally fail-closed. `stdio` does not use HTTP authentication.
+Si ambos están presentes, `X-Api-Key` tiene prioridad. Credenciales ausentes, vacías o inválidas responden `401`; HTTP opera fail-closed. `stdio` no usa autenticación HTTP.
 
-## Search backends and local index
+## Backends e índice local
 
-SearXNG serves the SearXNG leg of `search_web` (the enabled hosted providers Keenable and Exa answer the same query in parallel; see `WEB_PROVIDERS` above), `search_news`, `search_academic`, `search_reddit`, `search_images`, `search_youtube` (as the fallback of its direct yt-dlp search), and the web fallback for `search_doc_oficial`. Reddit uses the local SearXNG index filtered to public `reddit.com` content; it does not require direct Reddit credentials.
+SearXNG sirve la pata SearXNG de `search_web` (los proveedores hosted habilitados Keenable y Exa responden la misma query en paralelo; vea `WEB_PROVIDERS` más arriba), `search_news`, `search_academic`, `search_reddit`, `search_images`, `search_youtube` (como respaldo de su búsqueda directa con yt-dlp) y el fallback web de `search_doc_oficial`. Reddit usa el índice local de SearXNG filtrado a contenido público de `reddit.com`; no requiere credenciales directas de Reddit.
 
-The local index is optional. When disabled, `search_local_index` returns `strategy="local_index_unavailable"` without web fallback. When enabled, it reads a strict, read-only JSON corpus and returns `strategy="local_index_lexical"`:
+El índice local es opcional. Deshabilitado, `search_local_index` devuelve `strategy="local_index_unavailable"` sin fallback web. Habilitado, lee un corpus JSON estricto y de solo lectura con `strategy="local_index_lexical"`:
 
 ```json
 {
@@ -134,8 +104,38 @@ The local index is optional. When disabled, `search_local_index` returns `strate
 }
 ```
 
-Use a regular, non-symlink file that is not group- or world-writable. The loader accepts at most 4 MiB and 10,000 documents; invalid corpus data stops startup. See [`configs/local-index.example.json`](../configs/local-index.example.json).
+Use un archivo regular, sin symlink y no escribible por grupo u otros. El loader admite hasta 4 MiB y 10.000 documentos; un corpus inválido detiene el arranque. Ver [`configs/local-index.example.json`](../configs/local-index.example.json).
 
-## State
+## Estado
 
-Cache entries have a default 300-second TTL. SearXNG-backed, GitHub, and StackOverflow searches cap the TTL of degraded (`partial: true`, including unresponsive engines) and empty (zero-result) responses at 30 seconds, without extending a shorter configured TTL; healthy non-empty responses keep the configured TTL. `search_web` returns up to 20 results when `maxResults` is omitted (explicit values are honored, capped at 100), removes duplicate URLs, and requests SearXNG page 2 once when page 1 has fewer results than requested. Their versioned keys include request parameters, including language, safe search, time range, and effective result limit, and cannot reuse legacy keys. Search history retains the newest 100 searches. Both are in-process only, are not shared by replicas, and disappear on restart. Do not treat either as durable audit storage.
+La caché tiene un TTL predeterminado de 300 segundos. Las búsquedas mediante SearXNG, GitHub y StackOverflow limitan a 30 segundos el TTL de respuestas degradadas (`partial: true`, incluidos motores sin respuesta) y vacías (sin resultados), sin extender un TTL configurado menor; las respuestas sanas con resultados conservan el TTL configurado. `search_web` devuelve hasta 20 resultados cuando se omite `maxResults` (los valores explícitos se respetan, con tope de 100), quita URLs duplicadas y pide una vez la página 2 de SearXNG cuando la página 1 trae menos resultados de los pedidos. Sus claves versionadas incluyen los parámetros de solicitud, como idioma, búsqueda segura, rango temporal y límite efectivo de resultados, y no reutilizan claves anteriores. El historial conserva las 100 búsquedas más recientes. Ambos viven en proceso, no se comparten entre réplicas y se pierden al reiniciar. No los use como auditoría durable.
+
+## Sets de resultados y paginación
+
+Cada herramienta de búsqueda guarda en un almacén en proceso la lista completa de resultados que obtuvo y devuelve una página con `resultSetId`, `total` y, solo mientras quedan resultados, `nextCursor`. `maxResults` es el tamaño de página que elige quien llama, no un tope de lo que se conserva. Envía `cursor` (el `nextCursor` de una respuesta anterior, con el `query` y el `maxResults` que quieras) para leer la página siguiente sin ninguna petición al proveedor; un cursor solo sirve con la herramienta que lo emitió (otra herramienta devuelve `invalid_cursor: cursor was issued by <tool>`), uno mal formado devuelve `invalid_cursor: <motivo>`, `offset` y `resultSetId` están retirados en las herramientas de búsqueda (la llamada se ejecuta igual y la respuesta avisa `offset and resultSetId are no longer supported; page with cursor=<nextCursor>`) y un set desconocido o vencido devuelve `result_set_not_found`. El almacén es por proceso y no es durable: un reinicio o una expulsión invalida los IDs. El uso de memoria está acotado por `-result-set-max-results` (2.000 resultados por defecto); dimensiónalo para la réplica.
+
+En `search_web`, paginar más allá del final del set guardado puede traer más: cuando `cursor` apunta al final de un set cuya fuente SearXNG puede tener más resultados, el servidor pide la página siguiente de SearXNG (`pageno`), agrega solo las URL que no estaban guardadas y las devuelve. Cada llamada así hace como máximo una petición extra al proveedor, nunca al buscar, y un set lee como máximo 5 páginas de SearXNG en total (contando las del momento de la búsqueda). `nextCursor` se omite al leer la 5.ª página, cuando una página no aporta URL nuevas o cuando se llenó el presupuesto de resultados (un warning lo indica). Se reutilizan la consulta, `language`, `timeRange` y `safeSearch` de la búsqueda original. Si la página extra falla, la respuesta viene vacía con un warning y se puede reintentar el mismo cursor. Las demás herramientas de búsqueda nunca piden más: su `nextCursor` se omite al final del set guardado.
+
+Los resultados se filtran antes de guardarse o devolverse, tanto en la primera página como en las pedidas de forma diferida: siempre se eliminan los resultados cuya URL no es una URL `http(s)` con host (enlaces ocultos de motores como `http:///go/v1/...`), salvo en `search_local_index`, que conserva sus URL `local-index://`. Con `safeSearch` activo también se eliminan los resultados para adultos: dominios para adultos conocidos y sus subdominios, marcas para adultos con cualquier TLD o unidas con `-`, TLD para adultos (`.xxx`, `.adult`, `.porn`, `.sex`, `.sexy`), etiquetas del host que contienen `porn` (salvo Pornic y la investigación sobre pornografía) o los tokens `xxx`, `nsfw`, `hentai`, y títulos con `porn`, `porno`, `xxx`, `nsfw` o `hentai` como palabra completa (los fragmentos nunca se evalúan). `safeSearch` vale `true` por defecto (moderado, `safesearch=1` de SearXNG) cuando se omite; `safeSearch: false` lo apaga y desactiva el filtro de dominios para adultos. Cada eliminación agrega a la respuesta un warning con la cantidad (`removed N results without a valid URL host (cloaked engine links, searxng#6967)`, `removed N results from adult domains (safe search)`).
+
+Una llamada necesita `query` o `cursor`: con solo `cursor` lee la página siguiente y sin ninguno de los dos devuelve `invalid_arguments: provide query or cursor`. Una página por cursor conserva el tamaño de la primera página salvo que la llamada envíe `maxResults` (tope 100).
+
+`summarize_results`, `deep_research` y `compare_sources` aceptan `resultSetId` (el valor que devolvió una herramienta de búsqueda) en lugar de `results`, así no hay que reenviar la lista. El set guardado se lee localmente, sin petición de red. Si se pasan ambos, gana `results` y la respuesta trae el warning `resultSetId ignored: results were provided in the same call; results win`. Un ID desconocido o vencido devuelve un resultado de error: `result_set_not_found: <id> (expired or unknown; run the search again)`.
+
+### Formato del resultado
+
+Todo resultado de `tools/call` trae `structuredContent` (la respuesta tipada completa, siempre un objeto JSON) y exactamente un bloque de texto. Las herramientas de búsqueda aceptan dos argumentos opcionales para ese texto: `format` es `json` (por defecto; el mismo valor que `structuredContent`, minificado) o `compact` (una línea por resultado, `título | url | snippet`, con `resultSetId`, `total` y `nextCursor` en una línea de cabecera), y `detail` (solo con `format=compact`) es `titles`, `snippets` (por defecto) o `full`. `structuredContent` es la respuesta completa en ambos formatos. Algunos clientes muestran al modelo solo el texto y cortan el texto de más de unos 20 KB; para páginas grandes usa `format=compact` con `detail=titles`. Un valor desconocido de `format` o `detail` se rechaza con un error de argumentos que lista los valores permitidos.
+
+Los metadatos y errores de las herramientas siguen MCP 2025-11-25. `tools/list` da a cada herramienta un `title` corto y `annotations` (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`; los clientes las tratan como pistas, no como garantías). Las herramientas de búsqueda y de fetch son de solo lectura y de mundo abierto; las de síntesis (`summarize_results`, `deep_research`, `compare_sources`), `search_local_index` y las de estado local (`get_cached`, `invalidate_cache`, `get_search_history`, `get_current_date`) son de mundo cerrado. Las 17 herramientas de búsqueda comparten un único `outputSchema` (la respuesta de búsqueda: `query`, `results[]` con `title`, `url` y `source` obligatorios más `snippet`, `total` y, opcionales, `resultSetId`, `nextCursor`, `partial`, `warnings`, `errors`, `answers`, `infoboxes`, `suggestions`, `corrections`; es mínimo a propósito para ahorrar tokens en `tools/list`, y `structuredContent` conserva sus demás campos) y las tres de síntesis comparten otro; todo `structuredContent` que devuelven lo cumple, así que los clientes pueden tiparlo (los scripts de codemode de Pi pueden filtrarlo antes de que algo llegue al modelo). Las demás herramientas no declaran `outputSchema`.
+
+### Extras de SearXNG y `timeRange`
+
+`search_web` también devuelve lo que SearXNG envía junto a los resultados en su primera página: `answers` (textos, por ejemplo un hash o una definición), `infoboxes` (`[{title, content, url}]`, un panel de conocimiento como el resumen de Wikipedia), `suggestions` (consultas relacionadas) y `corrections` (correcciones ortográficas). Cada campo se omite cuando SearXNG no envió nada. Cada texto es una sola línea recortada (CR, LF, U+2028 y U+2029 pasan a espacios, se colapsan los espacios y se corta en 500 caracteres) y se descartan las entradas vacías o repetidas. Forman parte de la búsqueda, así que se cachean con ella y se repiten en cada página que se lee con `cursor`. Con `format=compact` son una línea con etiqueta cada una (`answer:`, `infobox: título | contenido | url`, `suggestions:`, `corrections:`) después de los resultados y antes de los warnings, en cualquier `detail`.
+
+Cuando una búsqueda respaldada por SearXNG (`search_web`, `search_news`, `search_images`, `search_academic`, `search_youtube`, `search_reddit`) se llama con `timeRange` y no devuelve resultados, la respuesta trae el warning `timeRange: SearXNG skips engines without date filtering; retry without timeRange for undated results`. SearXNG descarta en silencio todo motor que no puede filtrar por fecha, así que una respuesta vacía puede significar "no hay resultados con fecha", no "no hay resultados". El servidor no reintenta por su cuenta. El warning no se agrega cuando la llamada falló por completo y no marca la respuesta como `partial`.
+
+`search_youtube` busca en YouTube directamente con el mismo yt-dlp de las transcripciones (`yt-dlp --flat-playlist --dump-single-json ytsearchN:<consulta>`, un solo elemento de argv después de `--`, sin shell; N es `maxResults`, máximo 50; como mucho 30 s por búsqueda, o `YTDLP_TIMEOUT` si es menor; stdout limitado a 1 MiB). Los resultados traen `engine`/`source` `yt-dlp`, `author` (canal) y un `snippet` con canal, duración, vistas y descripción, más `publishedAt` cuando yt-dlp informa una fecha (los resultados planos de búsqueda casi nunca la traen). Se omiten canales, listas de reproducción, directos y estrenos próximos, y entradas sin id o título. SearXNG (`engines=youtube,brave`) es el respaldo cuando yt-dlp falta, falla, agota el tiempo, YouTube lo bloquea (429 o verificación anti-bot; rige el cooldown de las transcripciones) o no devuelve nada: la respuesta trae entonces el warning `yt-dlp search failed, used SearXNG fallback: <motivo>` o `yt-dlp search returned no results, used SearXNG fallback`, no es `partial` y se cachea solo 30 s. `ytsearch` no filtra por fecha, así que una llamada con `timeRange` omite yt-dlp y va directo a SearXNG, con el warning de `timeRange` de arriba si no devuelve nada. Con `YOUTUBE_TRANSCRIPTS=off` la herramienta usa solo SearXNG, como antes.
+
+`search_academic` pide a SearXNG los motores `arxiv`, `crossref`, `openalex`, `pubmed`, `semantic scholar` y `openairepublications` (sin categoría), los seis que respondieron en la instancia de producción; los motores bloqueados o que agotan el tiempo ahí no se piden.
+
+Una llamada fallida es un resultado normal, `{"content":[{"type":"text","text":"<mensaje>"}],"isError":true}` sin `structuredContent`, para que el modelo lea el mensaje y reintente. Cubre la validación de argumentos (`format` o `detail` desconocido, `invalid_cursor: <motivo>`, tipos de argumento incorrectos), los errores de negocio (`result_set_not_found: <id> ...`) y los fallos del proveedor o del handler. Los errores JSON-RPC quedan solo para fallos de protocolo: una herramienta desconocida (`-32602`), JSON mal formado o `params` mal formados en `tools/call`, y una versión de protocolo no admitida.
