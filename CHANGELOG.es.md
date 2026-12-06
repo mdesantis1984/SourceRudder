@@ -8,6 +8,20 @@ Este archivo documenta los cambios relevantes de SourceRudder.
 
 ### Añadido
 
+- `skill/sourcerudder/`: una skill portable para agentes (SKILL.md más
+  referencias) que enseña a un agente de programación con IA a desplegar
+  SourceRudder con Compose o systemd, conectar un cliente MCP, verificar el
+  despliegue (`initialize`, `tools/list` con 30 herramientas, una llamada a
+  `search_web`) y actualizarlo o hacer rollback. El README ganó una sección
+  «Úsalo desde un agente» con los symlinks de instalación y un único prompt.
+- Ambos README se reescribieron según la plantilla de documentación del
+  repositorio (Problema y diferenciador, Estado, Prueba rápida, Flujo de
+  arquitectura, Úsalo desde un agente, Capacidades y límites, Explora el
+  repositorio, Licencia y release). El diagrama de arquitectura ahora muestra
+  el fan-out de `search_web`, y Estado separa lo implementado, lo verificado,
+  lo publicado (`v3.0.0`) y lo no publicado. El contenido sin sección en la
+  plantilla se movió a `docs/research-surface.md` y `docs/brand.md`.
+
 - `search_web` hace fan-out: consulta en paralelo SearXNG y los proveedores
   hosted sin API key habilitados (Keenable y el MCP hosted de Exa) y combina
   las respuestas — intercaladas para que ningún proveedor llene solo el tope,

@@ -8,6 +8,20 @@ All notable SourceRudder changes are documented here.
 
 ### Added
 
+- `skill/sourcerudder/`: a portable agent skill (SKILL.md plus references)
+  that teaches an AI coding agent to deploy SourceRudder with Compose or
+  systemd, connect an MCP client, verify the deployment (`initialize`,
+  `tools/list` with 30 tools, one `search_web` call) and upgrade or roll it
+  back. The README gained a "Use it from an agent" section with the install
+  symlinks and one prompt.
+- Both READMEs were rewritten to the repository documentation template
+  (Problem and differentiator, Status, Quick proof, Architecture flow, Use it
+  from an agent, Capabilities and limits, Explore the repository, License and
+  release). The architecture diagram now shows the `search_web` fan-out, and
+  Status separates what is implemented, verified, published (`v3.0.0`) and
+  unreleased. Content without a template section moved to
+  `docs/research-surface.md` and `docs/brand.md`.
+
 - `search_web` fans out: it queries SearXNG and the enabled keyless hosted
   providers (Keenable and the hosted Exa MCP, both without any API key)
   concurrently and merges the answers — interleaved so no single provider
