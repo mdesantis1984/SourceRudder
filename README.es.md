@@ -120,6 +120,20 @@ en `127.0.0.1:${SOURCERUDDER_PORT:-8080}` y un `tools/list` de MCP a través de
 detenerlo: `docker compose down`. Para compilar, probar o ejecutar sin Compose,
 consulta la [guía de desarrollo](docs/development.es.md).
 
+## Entorno QA local
+
+```bash
+export QA_AUTH_KEY="$(openssl rand -hex 32)"
+make qa-build
+make qa-up
+make qa-smoke
+make qa-down
+```
+
+El stack QA aislado publica sólo en loopback y permanece separado del proyecto
+Compose de inicio rápido. El archivo opcional `.env.qa` es exclusivo de
+desarrollo (solo-dev); nunca incluyas credenciales de producción.
+
 ## Flujo de arquitectura
 
 ### Recorrido de una solicitud

@@ -118,6 +118,20 @@ through [an MCP client](docs/mcp-clients.md) returns 30 tools. Stop it with
 `docker compose down`. To build, test, or run without Compose, see the
 [development guide](docs/development.md).
 
+## Local QA environment
+
+```bash
+export QA_AUTH_KEY="$(openssl rand -hex 32)"
+make qa-build
+make qa-up
+make qa-smoke
+make qa-down
+```
+
+The isolated QA stack publishes only to loopback and remains separate from the
+quickstart Compose project. The optional `.env.qa` file is dev-only; never place
+production credentials in it.
+
 ## Architecture flow
 
 ### Request path
