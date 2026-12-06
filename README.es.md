@@ -89,8 +89,8 @@ El último tag publicado es `v3.0.0`. Cada estado se mantiene separado a propós
 **Publicado:**
 
 - Release de GitHub `v3.0.0` con archivos públicos e imagen GHCR, con
-  checksums, SBOM, procedencia y attestations. SourceRudder 2.0.0 fue el primer
-  release público bajo este nombre ([changelog](CHANGELOG.es.md)).
+  checksums, SBOM, procedencia y attestations. SourceRudder 2.0.0 fue el
+  primer release público bajo este nombre ([changelog](CHANGELOG.es.md)).
 
 **Planificado o sin publicar:**
 
