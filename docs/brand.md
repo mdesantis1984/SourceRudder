@@ -31,3 +31,9 @@ The campaign generator reads only `sourcerudder-hero-master.png`; rejected stand
 `gentle-ai-banner.webp` is an exact copy of the [official Gentleman Programming asset](https://gentlemanprogramming.com/branding/gentle-ai-banner.webp), supplied and approved by the maintainer for this acknowledgement. Only resize or crop it; do not recolor, redraw, retouch, restyle, or overlay text. The surrounding acknowledgement states the non-affiliation boundary.
 
 GitHub Social Preview is repository metadata. After approving the tracked image, upload it separately in repository settings and verify the public Open Graph result.
+
+## Community recognition
+
+[![Official Gentle-AI banner](assets/brand/gentle-ai-banner.webp)](../ACKNOWLEDGEMENTS.md#community-recognition)
+
+SourceRudder recognizes the teaching and community behind [Gentleman Programming](https://gentlemanprogramming.com/#install). The linked acknowledgements include its official GitHub and Alan Buscaglia's LinkedIn profile without implying endorsement or affiliation.

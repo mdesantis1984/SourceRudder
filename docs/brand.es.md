@@ -31,3 +31,9 @@ El generador de campaña solo lee `sourcerudder-hero-master.png`; los borradores
 `gentle-ai-banner.webp` es una copia exacta del [asset oficial de Gentleman Programming](https://gentlemanprogramming.com/branding/gentle-ai-banner.webp), suministrada y aprobada por el mantenedor para este reconocimiento. Solo puede redimensionarse o recortarse; no debe recolorearse, redibujarse, retocarse, restilizarse ni recibir texto superpuesto. El reconocimiento circundante establece el límite de no afiliación.
 
 GitHub Social Preview es metadata del repositorio. Después de aprobar la imagen versionada, cárgala por separado en la configuración y verifica el resultado Open Graph público.
+
+## Reconocimiento a la comunidad
+
+[![Banner oficial de Gentle-AI](assets/brand/gentle-ai-banner.webp)](../ACKNOWLEDGEMENTS.es.md#reconocimiento-a-la-comunidad)
+
+SourceRudder reconoce la enseñanza y la comunidad de [Gentleman Programming](https://gentlemanprogramming.com/#install). Los reconocimientos enlazados incluyen su GitHub oficial y el perfil de LinkedIn de Alan Buscaglia sin implicar respaldo ni afiliación.
