@@ -42,7 +42,7 @@ const (
 
 // feedUserAgent extends the fetch engine's default User-Agent (many sites
 // reject self-identified bot agents) with a token that names this client.
-var feedUserAgent = fetch.DefaultUserAgent + " SourceRudder/3.0.0 (+https://github.com/mdesantis1984/SourceRudder)"
+var feedUserAgent = fetch.DefaultUserAgent + " SourceRudder/3.1.0 (+https://github.com/mdesantis1984/SourceRudder)"
 
 // feedItem is one sanitized RSS item or Atom entry. It is also the unit the
 // tech news connector caches, so it round-trips through JSON.

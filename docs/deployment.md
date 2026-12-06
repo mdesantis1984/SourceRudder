@@ -30,7 +30,7 @@ attestation de procedencia de GitHub:
 
 ```bash
 sha256sum -c checksums.txt --ignore-missing
-gh attestation verify sourcerudder_3.0.0_linux_amd64.tar.gz \
+gh attestation verify sourcerudder_3.1.0_linux_amd64.tar.gz \
   --repo mdesantis1984/SourceRudder
 ```
 

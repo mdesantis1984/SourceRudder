@@ -150,7 +150,7 @@ func (c *PyPIConnector) searchByPrefix(ctx context.Context, query string, maxRes
 		return nil, err
 	}
 	req.Header.Set("Accept", "text/html")
-	req.Header.Set("User-Agent", "SourceRudder/3.0.0")
+	req.Header.Set("User-Agent", "SourceRudder/3.1.0")
 
 	resp, err := doWithRetry(ctx, c.httpClient, req)
 	if err != nil {

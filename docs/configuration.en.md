@@ -2,7 +2,7 @@
 
 [Español](configuration.md) | [English](configuration.en.md)
 
-SourceRudder 3.0.0 runs as `sourcerudder`. Configure it with flags, environment variables, and deployment manifests. Explicit non-empty flags take precedence over environment values, then built-in defaults.
+SourceRudder 3.1.0 runs as `sourcerudder`. Configure it with flags, environment variables, and deployment manifests. Explicit non-empty flags take precedence over environment values, then built-in defaults.
 
 ## Quick path
 

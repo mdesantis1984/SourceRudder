@@ -18,7 +18,7 @@ el operador detrás de una interfaz estable.
   <img alt="Docker Compose" src="https://img.shields.io/badge/docker--compose-2496ED?logo=docker&logoColor=white">
 </p>
 <p align="center">
-  <a href="https://github.com/mdesantis1984/SourceRudder/releases/tag/v3.0.0"><img alt="Release 3.0.0" src="https://img.shields.io/badge/release-v3.0.0-455a64"></a>
+  <a href="https://github.com/mdesantis1984/SourceRudder/releases/tag/v3.1.0"><img alt="Release 3.1.0" src="https://img.shields.io/badge/release-v3.1.0-455a64"></a>
   <img alt="Go 1.27.4" src="https://img.shields.io/badge/Go-1.27.4-455a64?logo=go&logoColor=white">
 </p>
 <p align="center">
@@ -59,7 +59,7 @@ flujo donde **el camino hasta la evidencia importe tanto como la respuesta**.
 
 ## Estado
 
-El último tag publicado es `v3.0.0`. Cada estado se mantiene separado a propósito.
+El último tag publicado es `v3.1.0`. Cada estado se mantiene separado a propósito.
 
 **Implementado** (código en esta rama):
 
@@ -88,15 +88,14 @@ El último tag publicado es `v3.0.0`. Cada estado se mantiene separado a propós
 
 **Publicado:**
 
-- Release de GitHub `v3.0.0` con archivos públicos e imagen GHCR, con
-  checksums, SBOM, procedencia y attestations. SourceRudder 2.0.0 fue el
+- Release de GitHub `v3.1.0` con archivos públicos e imagen GHCR, con
+  checksums, SBOM, procedencia y attestations, que incluye el fan-out de
+  `search_web` descrito arriba. SourceRudder 2.0.0 fue el
   primer release público bajo este nombre ([changelog](CHANGELOG.md)).
 
 **Planificado o sin publicar:**
 
-- El fan-out de `search_web` descrito arriba está mergeado en `develop` y
-  todavía no forma parte de ningún release publicado; `v3.0.0` consulta solo
-  SearXNG.
+- Nada por ahora: `v3.1.0` incluye todo lo descrito arriba.
 
 ## Prueba rápida
 
@@ -222,7 +221,7 @@ exposing a port beyond loopback.
 |---|---|---|
 | 30 herramientas MCP sobre `stdio` y HTTP autenticado | [Clientes MCP](docs/mcp-clients.md) | Expón HTTP solo mediante una red privada o un reverse proxy TLS ([Seguridad](SECURITY.md)). |
 | 17 herramientas de búsqueda con sets de resultados en el servidor y paginación por cursor | [Superficie de investigación](docs/research-surface.md) | Un cursor solo sirve con la herramienta que lo emitió; los sets son por proceso, en memoria, con TTL de 15 minutos. |
-| Fan-out de `search_web` a SearXNG, Keenable y Exa (`WEB_PROVIDERS`, por defecto `searxng,keenable,exa`; no se lee ninguna API key) | [Configuración](docs/configuration.md) | El texto de la query va a esos servicios de terceros salvo que el operador configure `WEB_PROVIDERS=searxng`. Un proveedor caído se saltea durante un cool-down. Mergeado en `develop`, sin publicar. |
+| Fan-out de `search_web` a SearXNG, Keenable y Exa (`WEB_PROVIDERS`, por defecto `searxng,keenable,exa`; no se lee ninguna API key) | [Configuración](docs/configuration.md) | El texto de la query va a esos servicios de terceros salvo que el operador configure `WEB_PROVIDERS=searxng`. Un proveedor caído se saltea durante un cool-down. Publicado en `v3.1.0`. |
 | Recuperación acotada con controles SSRF en redirects y destinos resueltos | [Arquitectura](docs/architecture.md#límites-de-contrato-y-seguridad) | Solo URLs públicas; estados explícitos de bloqueo y degradación en lugar de reintentos silenciosos. |
 | Índice local opcional de solo lectura | [Configuración](docs/configuration.md#backends-e-índice-local) | Un único corpus JSON validado; sin crawling ni fallback web. |
 | Síntesis local determinista | [Superficie de investigación](docs/research-surface.md) | Solo agrupa, compara y resume; sin llamadas ocultas a otro LLM. |
@@ -255,9 +254,8 @@ SourceRudder y la línea histórica IA_Buscar se distribuyen bajo la
 [Licencia MIT](LICENSE) (copyright 2026 ThisCloud Services). MIT permite uso
 comercial y no comercial, modificación, redistribución, sublicenciamiento y
 venta, con la condición de conservar el aviso de copyright y el aviso de
-permiso. El repositorio es público; `v3.0.0` es el último release de GitHub
-publicado, y el fan-out de `search_web` en `develop` todavía no forma parte de
-ningún release.
+permiso. El repositorio es público y `v3.1.0` es el último release de GitHub
+publicado, con el fan-out de `search_web` incluido.
 
 ---
 

@@ -18,7 +18,7 @@ stable interface.
   <img alt="Docker Compose" src="https://img.shields.io/badge/docker--compose-2496ED?logo=docker&logoColor=white">
 </p>
 <p align="center">
-  <a href="https://github.com/mdesantis1984/SourceRudder/releases/tag/v3.0.0"><img alt="Release 3.0.0" src="https://img.shields.io/badge/release-v3.0.0-455a64"></a>
+  <a href="https://github.com/mdesantis1984/SourceRudder/releases/tag/v3.1.0"><img alt="Release 3.1.0" src="https://img.shields.io/badge/release-v3.1.0-455a64"></a>
   <img alt="Go 1.27.4" src="https://img.shields.io/badge/Go-1.27.4-455a64?logo=go&logoColor=white">
 </p>
 <p align="center">
@@ -58,7 +58,7 @@ the **route to the evidence matters as much as the answer**.
 
 ## Status
 
-The latest published tag is `v3.0.0`. Each state below is kept apart on purpose.
+The latest published tag is `v3.1.0`. Each state below is kept apart on purpose.
 
 **Implemented** (code on this branch):
 
@@ -87,14 +87,14 @@ The latest published tag is `v3.0.0`. Each state below is kept apart on purpose.
 
 **Published:**
 
-- GitHub release `v3.0.0` with public archives and a GHCR image, with
-  checksums, SBOM, provenance, and attestations. SourceRudder 2.0.0 was the
-  first public release under this name ([changelog](CHANGELOG.en.md)).
+- GitHub release `v3.1.0` with public archives and a GHCR image, with
+  checksums, SBOM, provenance, and attestations, including the `search_web`
+  fan-out above. SourceRudder 2.0.0 was the first public release under this
+  name ([changelog](CHANGELOG.en.md)).
 
 **Planned or not released:**
 
-- The `search_web` fan-out above is merged on `develop` and is not part of any
-  published release yet; `v3.0.0` queries SearXNG only.
+- Nothing right now: `v3.1.0` includes everything described above.
 
 ## Quick proof
 
@@ -219,7 +219,7 @@ exposing a port beyond loopback.
 |---|---|---|
 | 30 MCP tools over `stdio` and authenticated HTTP | [MCP clients](docs/mcp-clients.en.md) | Expose HTTP only through a private network or a TLS reverse proxy ([Security](SECURITY.en.md)). |
 | 17 search tools with server-side result sets and cursor paging | [Research surface](docs/research-surface.en.md) | A cursor only works with the tool that issued it; sets are per process, in memory, with a 15-minute TTL. |
-| `search_web` fan-out to SearXNG, Keenable, and Exa (`WEB_PROVIDERS`, default `searxng,keenable,exa`; no API key read) | [Configuration](docs/configuration.en.md) | Query text goes to those third-party services unless the operator sets `WEB_PROVIDERS=searxng`. A failed provider is skipped for a cool-down. Merged on `develop`, unreleased. |
+| `search_web` fan-out to SearXNG, Keenable, and Exa (`WEB_PROVIDERS`, default `searxng,keenable,exa`; no API key read) | [Configuration](docs/configuration.en.md) | Query text goes to those third-party services unless the operator sets `WEB_PROVIDERS=searxng`. A failed provider is skipped for a cool-down. Published in `v3.1.0`. |
 | Bounded retrieval with SSRF controls on redirects and resolved targets | [Architecture](docs/architecture.en.md#contract-and-safety-boundaries) | Public URLs only; explicit blocked and degraded states instead of silent retries. |
 | Optional read-only local index | [Configuration](docs/configuration.en.md#search-backends-and-local-index) | One validated JSON corpus; no crawling, no web fallback. |
 | Deterministic local synthesis | [Research surface](docs/research-surface.en.md) | Grouping, comparison, and summarization only; no undisclosed LLM call. |
@@ -252,8 +252,8 @@ SourceRudder and the historical IA_Buscar line are distributed under the
 [MIT License](LICENSE) (copyright 2026 ThisCloud Services). MIT permits
 commercial and non-commercial use, modification, redistribution, sublicensing,
 and sale subject to preserving its copyright and permission notice. The
-repository is public; `v3.0.0` is the latest published GitHub release, and the
-`search_web` fan-out on `develop` is not part of any release yet.
+repository is public and `v3.1.0` is the latest published GitHub release, with
+the `search_web` fan-out included.
 
 ---
 

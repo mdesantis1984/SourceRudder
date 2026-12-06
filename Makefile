@@ -1,7 +1,7 @@
 .PHONY: build run test clean deps lint release-gate release-readiness
 
 BINARY=sourcerudder
-VERSION=3.0.0
+VERSION=3.1.0
 GO=go
 
 build:

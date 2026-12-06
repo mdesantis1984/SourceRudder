@@ -35,7 +35,7 @@ see `CONTRIBUTING.en.md` and `docs/development.en.md`).
    private network only (`SECURITY.en.md`, `docs/deployment.en.md`). Ask before
    anything that widens exposure.
 3. Tell the operator about third-party query flow: on versions with the
-   `search_web` fan-out (merged on `develop`, not in `v3.0.0`), the default
+   `search_web` fan-out (`v3.1.0` and later), the default
    `WEB_PROVIDERS=searxng,keenable,exa` sends every `search_web` query to the
    hosted services Keenable and Exa; `WEB_PROVIDERS=searxng` keeps `search_web`
    on SearXNG only (`docs/configuration.en.md`). No API key is read for them.

@@ -25,7 +25,7 @@ keep JSON arrays for `results`, `sourcesUsed`, `warnings`, and `errors`;
 | Retrieval | URL validation, redirect/DNS checks, extraction, retries, and explicit blocked/failure outcomes. |
 | Local research | Immutable operator-curated JSON corpus with no crawling or network fallback. |
 | Operations | Prometheus metrics, health endpoint, Docker Compose, Kubernetes, and systemd assets. |
-| Distribution | Public 3.0.0 archives and GHCR image with checksums, SBOM, provenance, and attestations. |
+| Distribution | Public 3.1.0 archives and GHCR image with checksums, SBOM, provenance, and attestations. |
 
 Connectors include SearXNG, the keyless hosted web providers Keenable and Exa
 (the `search_web` fan-out; see [architecture](architecture.en.md)), GitHub, Stack
