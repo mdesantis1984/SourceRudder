@@ -34,6 +34,6 @@ GitHub Social Preview is repository metadata. After approving the tracked image,
 
 ## Community recognition
 
-[![Official Gentle-AI banner](assets/brand/gentle-ai-banner.webp)](../ACKNOWLEDGEMENTS.md#community-recognition)
+[![Official Gentle-AI banner](assets/brand/gentle-ai-banner.webp)](../ACKNOWLEDGEMENTS.en.md#community-recognition)
 
 SourceRudder recognizes the teaching and community behind [Gentleman Programming](https://gentlemanprogramming.com/#install). The linked acknowledgements include its official GitHub and Alan Buscaglia's LinkedIn profile without implying endorsement or affiliation.

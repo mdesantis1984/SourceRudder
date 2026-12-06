@@ -74,8 +74,10 @@ systemctl status sourcerudder.service --no-pager
 
 The unit starts on `127.0.0.1:8080` and verifies `VERSION`, `IMAGE` and
 `BINARY_SHA256` before start; a mismatch is a refusal to start, not a bug.
-SearXNG must be reachable at the configured `SEARXNG_URL` (run it with the
-Compose file or an existing instance). An operator-managed bridge may replace
+SearXNG must be reachable at the URL the unit passes with `-searxng-url`
+(`http://localhost:8888` in the shipped unit; the flag wins over `SEARXNG_URL`
+in the env file). Run it with the Compose file or point the flag at an existing
+instance. An operator-managed bridge may replace
 the listen address with an explicit private IP; never an empty-host wildcard.
 
 ## Build from source (development only)

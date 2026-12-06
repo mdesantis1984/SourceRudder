@@ -156,7 +156,7 @@ flowchart LR
     route --> local[("Local index")]
     sx --> ev["Structured evidence"]
     kn -.->|"cool-down on failure"| ev
-    exa --> ev
+    exa -.->|"cool-down on failure"| ev
     direct --> ev
     fetch --> ev
     local --> ev
