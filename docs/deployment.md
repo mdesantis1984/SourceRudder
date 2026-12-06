@@ -1,4 +1,4 @@
-[English](deployment.md) | [Español](deployment.es.md)
+[Español](deployment.md) | [English](deployment.en.md)
 
 # Modelo de despliegue de SourceRudder
 

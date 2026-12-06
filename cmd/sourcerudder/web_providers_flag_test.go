@@ -61,17 +61,17 @@ func TestResolveWebProvidersFallsBackWhenNothingIsEnabled(t *testing.T) {
 // TestReadmeEsDocumentsWebProviders (S9): the Spanish README's configuration
 // table must document WEB_PROVIDERS and warn that enabled hosted providers
 // receive every search_web query (it leaves the LAN to third-party services),
-// mirroring README.md.
+// mirroring README.en.md.
 func TestReadmeEsDocumentsWebProviders(t *testing.T) {
-	data, err := os.ReadFile("../../README.es.md")
+	data, err := os.ReadFile("../../README.md")
 	if err != nil {
-		t.Fatalf("read README.es.md: %v", err)
+		t.Fatalf("read README.md: %v", err)
 	}
 	readme := string(data)
 	if !strings.Contains(readme, "`WEB_PROVIDERS`") {
-		t.Error("README.es.md must have a WEB_PROVIDERS row in the configuration table")
+		t.Error("README.md must have a WEB_PROVIDERS row in the configuration table")
 	}
 	if !strings.Contains(readme, "terceros") {
-		t.Error("README.es.md must warn that queries are sent to third-party services (servicios de terceros)")
+		t.Error("README.md must warn that queries are sent to third-party services (servicios de terceros)")
 	}
 }

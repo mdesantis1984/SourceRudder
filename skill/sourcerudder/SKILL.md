@@ -8,9 +8,9 @@ description: Deploy, connect, verify, operate and upgrade SourceRudder, the self
 A self-hosted, MCP-native research gateway: 30 tools for search, safe
 retrieval, local synthesis, caching, history, and an optional operator-curated
 local index, served over `stdio` or authenticated HTTP. Source of truth for
-everything below: the repository's `README.md`, `docs/deployment.md`,
-`docs/configuration.md`, `docs/operations.md`, `docs/mcp-clients.md` and
-`docs/release/rollback.md`. When this skill and those files differ, the files
+everything below: the repository's `README.en.md`, `docs/deployment.en.md`,
+`docs/configuration.en.md`, `docs/operations.en.md`, `docs/mcp-clients.en.md` and
+`docs/release/rollback.en.md`. When this skill and those files differ, the files
 win; say so to the user.
 
 ## When to use
@@ -21,7 +21,7 @@ win; say so to the user.
 - Verify a running deployment, upgrade it, roll it back, diagnose it.
 
 Do not use it to add a connector or change tool behavior (that is code work:
-see `CONTRIBUTING.md` and `docs/development.md`).
+see `CONTRIBUTING.en.md` and `docs/development.en.md`).
 
 ## Hard rules
 
@@ -32,15 +32,15 @@ see `CONTRIBUTING.md` and `docs/development.md`).
    display an existing `.env` file.
 2. Published ports bind to `127.0.0.1`. Never expose the HTTP port beyond
    loopback; external access goes through a reviewed TLS reverse proxy or
-   private network only (`SECURITY.md`, `docs/deployment.md`). Ask before
+   private network only (`SECURITY.en.md`, `docs/deployment.en.md`). Ask before
    anything that widens exposure.
 3. Tell the operator about third-party query flow: on versions with the
    `search_web` fan-out (merged on `develop`, not in `v3.0.0`), the default
    `WEB_PROVIDERS=searxng,keenable,exa` sends every `search_web` query to the
    hosted services Keenable and Exa; `WEB_PROVIDERS=searxng` keeps `search_web`
-   on SearXNG only (`docs/configuration.md`). No API key is read for them.
+   on SearXNG only (`docs/configuration.en.md`). No API key is read for them.
 4. Before installing a downloaded release archive, verify its checksum and
-   GitHub provenance attestation (`docs/deployment.md`, "Kubernetes and
+   GitHub provenance attestation (`docs/deployment.en.md`, "Kubernetes and
    systemd"). Deploy immutable digests, never a mutable tag.
 5. Change nothing outside three places: the repository clone, the deployment
    folder, and the skills folder of the agent you run in.
@@ -55,9 +55,9 @@ Check each one and report what is missing; install nothing without asking.
 - Docker Engine and Docker Compose v2 (`docker compose version`) for the
   Compose path; a Linux host with systemd for the systemd path.
 - `curl` and `openssl`.
-- Go 1.27.4+ only when building from source (`docs/development.md`).
+- Go 1.27.4+ only when building from source (`docs/development.en.md`).
 - Outbound HTTPS to the search providers the deployment will use.
-- For YouTube transcripts: the host pieces in `docs/deployment.md`, "YouTube
+- For YouTube transcripts: the host pieces in `docs/deployment.en.md`, "YouTube
   transcripts" (yt-dlp venv, Node.js runtime, bgutil PO token server on
   loopback). Without them `fetch_youtube_transcript` returns
   `youtube_unavailable`; that is expected, not a failure.
@@ -77,12 +77,12 @@ Details and the commands to copy: `references/deploy.md`. Two supported paths:
 
 Kubernetes exists too (`deploy/kubernetes/deployment.yaml`, digest-pinned,
 fails to start without its Secret and ConfigMap); treat it as an operator
-task driven by `docs/deployment.md`.
+task driven by `docs/deployment.en.md`.
 
 ## Connect an MCP client
 
 Exact JSON for Claude Desktop, Cursor, OpenCode, Pi and VS Code:
-`references/clients.md` and `docs/mcp-clients.md`. Two modes, never both for
+`references/clients.md` and `docs/mcp-clients.en.md`. Two modes, never both for
 one server entry:
 
 - **Authenticated HTTP**: URL `http://127.0.0.1:8080/mcp` with
@@ -97,7 +97,7 @@ Restart or reload the client after changing configuration.
 ## Verify
 
 Run on the machine that hosts the service; all loopback. Expected results come
-from `docs/operations.md` and `docs/mcp-clients.md`.
+from `docs/operations.en.md` and `docs/mcp-clients.en.md`.
 
 ```sh
 curl -fsS http://127.0.0.1:8080/healthz
@@ -116,7 +116,7 @@ curl -fsS -H "Authorization: Bearer ${SOURCERUDDER_AUTH_KEY}" \
 ```
 
 Success signals: `initialize` echoes a supported protocol version; `tools/list`
-returns exactly 30 tools (the names are listed in `docs/mcp-clients.md`,
+returns exactly 30 tools (the names are listed in `docs/mcp-clients.en.md`,
 "Verify the wire contract"); the `search_web` call returns results with
 `sourcesUsed` naming the providers that answered, and a skipped provider
 appears in `warnings` without failing the call. A `401` means the credential
@@ -125,8 +125,8 @@ not an MCP failure. Report each check with its result, and which were not run.
 
 ## Upgrade and roll back
 
-From `docs/deployment.md` ("Secrets and release safety") and
-`docs/release/rollback.md`:
+From `docs/deployment.en.md` ("Secrets and release safety") and
+`docs/release/rollback.en.md`:
 
 1. Before an upgrade, record the reviewed source revision and the immutable
    image digest (or the full systemd release set: binary, `BINARY_SHA256`,

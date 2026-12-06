@@ -1,6 +1,6 @@
 # Migrating to SourceRudder 2.0
 
-[English](MIGRATION-TO-2.0.md) | [Español](MIGRATION-TO-2.0.es.md)
+[Español](MIGRATION-TO-2.0.md) | [English](MIGRATION-TO-2.0.en.md)
 
 SourceRudder 2.0.0 is the first public SourceRudder release. Use this guide to
 upgrade an IA_Buscar 1.x deployment safely.
@@ -73,4 +73,4 @@ SourceRudder 2.0.0 and prior IA_Buscar releases are distributed under the
 [MIT License](LICENSE). Recipients may continue using every MIT-licensed copy
 under those terms; any future license change can apply only prospectively.
 
-See the [README](README.md) for local operation and QA guidance.
+See the [README](README.en.md) for local operation and QA guidance.

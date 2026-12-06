@@ -1,6 +1,6 @@
 # SourceRudder Licensing
 
-[English](README.md) | [Español](README.es.md)
+[Español](README.md) | [English](README.en.md)
 
 SourceRudder releases are distributed under the repository's root [MIT License](../../LICENSE).
 The license permits commercial and non-commercial use, copying, modification,

@@ -1,6 +1,6 @@
 # Changelog
 
-[English](CHANGELOG.md) | [Español](CHANGELOG.es.md)
+[Español](CHANGELOG.md) | [English](CHANGELOG.en.md)
 
 All notable SourceRudder changes are documented here.
 
@@ -100,6 +100,9 @@ All notable SourceRudder changes are documented here.
 
 ### Changed
 
+- Spanish is now the primary documentation language: every `X.es.md` became
+  `X.md`, the English version lives in `X.en.md`, and each page opens with the
+  “Español | English” language switch, Spanish first.
 - `search_youtube` searches YouTube directly with yt-dlp
   (`--flat-playlist --dump-single-json ytsearchN:<query>`, the way
   music.thiscloud.com.ar does) and adds channel (`author`), duration, view count
@@ -259,7 +262,7 @@ All notable SourceRudder changes are documented here.
   and Prometheus metric prefix to SourceRudder identities.
 - Replaced `IA_BUSCAR_AUTH_KEY` and `IA_BUSCAR_PORT` with
   `SOURCERUDDER_AUTH_KEY` and `SOURCERUDDER_PORT`.
-- See [Migration to 2.0](MIGRATION-TO-2.0.md) for upgrade and rollback steps.
+- See [Migration to 2.0](MIGRATION-TO-2.0.en.md) for upgrade and rollback steps.
 
 ### Preserved contracts
 

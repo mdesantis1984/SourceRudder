@@ -1,6 +1,6 @@
 # Código de Conducta
 
-[English](CODE_OF_CONDUCT.md) | [Español](CODE_OF_CONDUCT.es.md)
+[Español](CODE_OF_CONDUCT.md) | [English](CODE_OF_CONDUCT.en.md)
 
 SourceRudder se construye mediante colaboración técnica rigurosa. Se espera que
 toda persona participante contribuya a un entorno seguro, directo y útil.
@@ -26,7 +26,7 @@ otros espacios donde una persona represente a SourceRudder.
 No reporte incidentes sensibles de conducta en un issue. Contacte a un
 maintainer mediante el canal privado de colaboración utilizado para otorgar
 acceso al repositorio y comience el título con `[Conduct]`. Este canal es
-independiente del proceso técnico definido en [SECURITY.es.md](SECURITY.es.md).
+independiente del proceso técnico definido en [SECURITY.md](SECURITY.md).
 
 Los maintainers acusarán recibo de forma privada, limitarán el acceso a quienes
 lo necesiten, analizarán la evidencia disponible y comunicarán la medida cuando

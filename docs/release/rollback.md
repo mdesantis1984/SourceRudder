@@ -1,6 +1,6 @@
 # Reversión de Releases de SourceRudder
 
-[English](rollback.md) | [Español](rollback.es.md)
+[Español](rollback.md) | [English](rollback.en.md)
 
 Este procedimiento aplica a releases de SourceRudder después de completar
 los gates del repositorio y del release.

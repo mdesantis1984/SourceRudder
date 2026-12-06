@@ -1,14 +1,14 @@
-[English](CONTRIBUTING.md) | [Español](CONTRIBUTING.es.md)
+[Español](CONTRIBUTING.md) | [English](CONTRIBUTING.en.md)
 
 # Contributing to SourceRudder
 
-Contributions should be small, verifiable, and tied to a concrete issue. For local development and QA details, see the [development guide](docs/development.md).
+Contributions should be small, verifiable, and tied to a concrete issue. For local development and QA details, see the [development guide](docs/development.en.md).
 
 ## Before coding
 
 1. Check for an existing issue; open or request one for significant work.
 2. Agree on scope, observable behavior, and acceptance criteria.
-3. Report vulnerabilities privately through the process in [SECURITY.md](SECURITY.md).
+3. Report vulnerabilities privately through the process in [SECURITY.md](SECURITY.en.md).
 
 Maintainers may exempt trivial text corrections from the issue-first rule.
 

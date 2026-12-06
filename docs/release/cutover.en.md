@@ -1,6 +1,6 @@
 # SourceRudder 3.0 Cutover
 
-[English](cutover.md) | [Español](cutover.es.md)
+[Español](cutover.md) | [English](cutover.en.md)
 
 This checklist governs the public 3.0.0 cutover. It does not authorize bypassing
 protected branches, required checks, artifact verification, or release gates.
@@ -55,4 +55,4 @@ protected branches, required checks, artifact verification, or release gates.
 Stop the cutover if the license does not match its approved hash, CI is not
 green, the image digest is mutable or unexpected, attestations
 cannot be verified, protected settings were lost, or rollback artifacts are
-missing. Follow the [rollback runbook](rollback.md) rather than improvising.
+missing. Follow the [rollback runbook](rollback.en.md) rather than improvising.

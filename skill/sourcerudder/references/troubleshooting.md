@@ -1,7 +1,7 @@
 # Troubleshooting
 
-Every item comes from `docs/operations.md`, `docs/mcp-clients.md`,
-`docs/configuration.md` or `docs/deployment.md`.
+Every item comes from `docs/operations.en.md`, `docs/mcp-clients.en.md`,
+`docs/configuration.en.md` or `docs/deployment.en.md`.
 
 | Symptom | Cause | What to do |
 |---|---|---|
@@ -11,8 +11,8 @@ Every item comes from `docs/operations.md`, `docs/mcp-clients.md`,
 | `search_web` works but Keenable/Exa never appear in `sourcesUsed` | The deployment runs `v3.0.0` or earlier: the fan-out is only on `develop` and later | Expected on released versions; do not chase it |
 | Compose refuses the port | `SOURCERUDDER_PORT` or `SEARXNG_PORT` already in use on loopback | Set another loopback port in `.env`; never bind beyond `127.0.0.1` |
 | systemd unit refuses to start | `VERSION`, `IMAGE` or root-owned `BINARY_SHA256` does not match the binary | Install the matching release set atomically; verify the archive checksum and attestation again |
-| Startup stops with a local-index error | Invalid, symlinked or group/world-writable corpus file | Fix the corpus per `docs/configuration.md`, "Search backends and local index"; invalid corpus data stops startup by design |
-| `fetch_youtube_transcript` returns `youtube_unavailable` | The yt-dlp host pieces are not installed | Expected without them; install per `docs/deployment.md`, "YouTube transcripts", only if the user wants it |
+| Startup stops with a local-index error | Invalid, symlinked or group/world-writable corpus file | Fix the corpus per `docs/configuration.en.md`, "Search backends and local index"; invalid corpus data stops startup by design |
+| `fetch_youtube_transcript` returns `youtube_unavailable` | The yt-dlp host pieces are not installed | Expected without them; install per `docs/deployment.en.md`, "YouTube transcripts", only if the user wants it |
 | `youtube_blocked` errors | YouTube rate-limited the server IP; requests pause for a cool-down (15 minutes by default) | Do not retry in a loop and do not try other fetch tools for the same video; wait and try one video |
 | Client shows truncated tool output | Client cut text over about 20 KB | Use `format=compact` with `detail=titles`; `structuredContent` always carries the full response |
 | Cursor from one tool rejected by another | A cursor only works with the tool that issued it; sets expire after 15 minutes per process | Re-run the original search |

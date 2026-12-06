@@ -1,14 +1,14 @@
-[English](CONTRIBUTING.md) | [Español](CONTRIBUTING.es.md)
+[Español](CONTRIBUTING.md) | [English](CONTRIBUTING.en.md)
 
 # Contribuir a SourceRudder
 
-Las contribuciones deben ser pequeñas, verificables y estar vinculadas a un issue concreto. Para el desarrollo local y QA, consulte la [guía de desarrollo](docs/development.es.md).
+Las contribuciones deben ser pequeñas, verificables y estar vinculadas a un issue concreto. Para el desarrollo local y QA, consulte la [guía de desarrollo](docs/development.md).
 
 ## Antes de programar
 
 1. Revise si ya existe un issue; abra o solicite uno para trabajo significativo.
 2. Acuerde alcance, comportamiento observable y criterios de aceptación.
-3. Reporte vulnerabilidades de forma privada según [SECURITY.es.md](SECURITY.es.md).
+3. Reporte vulnerabilidades de forma privada según [SECURITY.md](SECURITY.md).
 
 Los maintainers pueden exceptuar correcciones triviales de texto de la regla de issue previo.
 

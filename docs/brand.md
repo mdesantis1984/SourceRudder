@@ -1,4 +1,4 @@
-[English](brand.md) | [Español](brand.es.md)
+[Español](brand.md) | [English](brand.en.md)
 
 # Sistema visual de SourceRudder
 
@@ -34,6 +34,6 @@ GitHub Social Preview es metadata del repositorio. Después de aprobar la imagen
 
 ## Reconocimiento a la comunidad
 
-[![Banner oficial de Gentle-AI](assets/brand/gentle-ai-banner.webp)](../ACKNOWLEDGEMENTS.es.md#reconocimiento-a-la-comunidad)
+[![Banner oficial de Gentle-AI](assets/brand/gentle-ai-banner.webp)](../ACKNOWLEDGEMENTS.md#reconocimiento-a-la-comunidad)
 
 SourceRudder reconoce la enseñanza y la comunidad de [Gentleman Programming](https://gentlemanprogramming.com/#install). Los reconocimientos enlazados incluyen su GitHub oficial y el perfil de LinkedIn de Alan Buscaglia sin implicar respaldo ni afiliación.

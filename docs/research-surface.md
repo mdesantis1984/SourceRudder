@@ -1,4 +1,4 @@
-[English](research-surface.md) | [Español](research-surface.es.md)
+[Español](research-surface.md) | [English](research-surface.en.md)
 
 # Superficie de investigación
 
@@ -29,7 +29,7 @@ mantienen arrays JSON para `results`, `sourcesUsed`, `warnings` y `errors`;
 
 Los conectores incluyen SearXNG, los proveedores web hosted sin API key
 Keenable y Exa (el fan-out de `search_web`; vea la
-[arquitectura](architecture.es.md)), GitHub, Stack Overflow, npm, NuGet, PyPI,
+[arquitectura](architecture.md)), GitHub, Stack Overflow, npm, NuGet, PyPI,
 Docker Hub y el registro de documentación oficial. Los strategy IDs permanecen
 estables, incluidos `official_doc_registry_search`,
 `official_doc_web_fallback`, `local_index_lexical` y
@@ -51,7 +51,7 @@ siempre trae la respuesta completa. Las llamadas fallidas devuelven
 {"name": "search_web", "arguments": {"query": "golang context cancellation", "cursor": "<nextCursor>", "format": "compact"}}
 ```
 
-Consulta [Configuración](configuration.es.md#sets-de-resultados-y-paginación) y la
+Consulta [Configuración](configuration.md#sets-de-resultados-y-paginación) y la
 [medición antes/después](quality/search-result-quality-measurement.md).
 
 ## Control sin promesas de caja negra

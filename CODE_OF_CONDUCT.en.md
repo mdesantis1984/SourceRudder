@@ -1,6 +1,6 @@
 # Code of Conduct
 
-[English](CODE_OF_CONDUCT.md) | [Español](CODE_OF_CONDUCT.es.md)
+[Español](CODE_OF_CONDUCT.md) | [English](CODE_OF_CONDUCT.en.md)
 
 SourceRudder is built for rigorous technical collaboration. Everyone who
 participates is expected to make that collaboration safe, direct, and useful.
@@ -27,7 +27,7 @@ other spaces where someone represents SourceRudder.
 Do not report sensitive conduct incidents in an issue. Contact a maintainer
 through the private collaboration channel used to grant repository access and
 prefix the title with `[Conduct]`. This confidential route is separate from the
-technical vulnerability process described in [SECURITY.md](SECURITY.md).
+technical vulnerability process described in [SECURITY.md](SECURITY.en.md).
 
 Maintainers will acknowledge the report privately, limit access to people who
 need it, examine available evidence, and communicate the resulting action when

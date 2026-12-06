@@ -1,4 +1,4 @@
-[English](development.md) | [Español](development.es.md)
+[Español](development.md) | [English](development.en.md)
 
 # SourceRudder development guide
 
@@ -78,7 +78,7 @@ python3 scripts/quality/live_baseline.py manifest
 python3 scripts/quality/live_baseline.py run --output /tmp/sourcerudder-quality/baseline.json
 ```
 
-To compare the cost (bytes, estimated tokens, latency) and top-result quality (hit@K) of search responses before and after a change, use the fixed corpus runner `scripts/quality/measure_corpus.py` (`validate`, `run`, `compare`); see [`deploy/quality/README.md`](../deploy/quality/README.md).
+To compare the cost (bytes, estimated tokens, latency) and top-result quality (hit@K) of search responses before and after a change, use the fixed corpus runner `scripts/quality/measure_corpus.py` (`validate`, `run`, `compare`); see [`deploy/quality/README.md`](../deploy/quality/README.en.md).
 
 ## Release gates and review
 

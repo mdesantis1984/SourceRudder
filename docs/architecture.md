@@ -1,4 +1,4 @@
-[English](architecture.md) | [Español](architecture.es.md)
+[Español](architecture.md) | [English](architecture.en.md)
 
 # Arquitectura de SourceRudder
 

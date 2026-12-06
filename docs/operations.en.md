@@ -1,6 +1,6 @@
 # Operations
 
-[English](operations.md) | [Español](operations.es.md)
+[Español](operations.md) | [English](operations.en.md)
 
 Operate SourceRudder as separate layers: the MCP process, local SearXNG, the hosted `search_web` providers (Keenable and Exa), and the direct external providers. A healthy process does not prove every provider is healthy.
 
@@ -65,7 +65,7 @@ After an update, verify `initialize`, `tools/list`, and representative searches.
 - `youtube_blocked`: YouTube rate-limited or bot-checked the server IP. SourceRudder starts a global cooldown (15 minutes by default, `YOUTUBE_BLOCK_COOLDOWN`) and does not cache the failure. Do not retry; wait, then try one video again.
 - `youtube_unavailable`: transcripts are disabled (`YOUTUBE_TRANSCRIPTS=off`) or `YTDLP_PATH` does not resolve to a working yt-dlp.
 - `youtube_timeout` or `youtube_error`: check `journalctl -u sourcerudder`, `systemctl status bgutil-pot-provider`, and `curl -fsS http://127.0.0.1:4416/ping`.
-- A yt-dlp update can break extraction; see "YouTube transcripts" in [deployment](deployment.md) for the timer and a manual update.
+- A yt-dlp update can break extraction; see "YouTube transcripts" in [deployment](deployment.en.md) for the timer and a manual update.
 
 ## Incident triage
 
@@ -77,4 +77,4 @@ After an update, verify `initialize`, `tools/list`, and representative searches.
 
 The cache and search history are per-process and non-durable. `MEMORY_*` delivery is optional and best effort; it is not an audit trail. Back up deployment references, proxy/firewall configuration, managed secrets, local-index corpus and checksum, and any customized SearXNG configuration—not the in-memory cache.
 
-See [Configuration](configuration.md) and [Security](../SECURITY.md).
+See [Configuration](configuration.en.md) and [Security](../SECURITY.en.md).

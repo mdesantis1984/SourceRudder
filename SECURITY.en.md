@@ -1,4 +1,4 @@
-[English](SECURITY.md) | [Español](SECURITY.es.md)
+[Español](SECURITY.md) | [English](SECURITY.en.md)
 
 # SourceRudder Security Policy
 

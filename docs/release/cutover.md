@@ -1,6 +1,6 @@
 # Cutover de SourceRudder 3.0
 
-[English](cutover.md) | [Español](cutover.es.md)
+[Español](cutover.md) | [English](cutover.en.md)
 
 Este checklist gobierna el cutover público de 3.0.0. No autoriza evadir ramas
 protegidas, checks obligatorios, verificación de artefactos ni gates de release.
@@ -60,5 +60,5 @@ protegidas, checks obligatorios, verificación de artefactos ni gates de release
 Detenga el cutover si la licencia no coincide con su hash aprobado, CI no está
 verde, el digest es mutable o inesperado, no pueden
 verificarse las attestations, se perdieron protecciones o faltan artefactos de
-rollback. Siga el [procedimiento de reversión](rollback.es.md) en lugar de
+rollback. Siga el [procedimiento de reversión](rollback.md) en lugar de
 improvisar.

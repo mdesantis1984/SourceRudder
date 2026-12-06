@@ -1,7 +1,7 @@
 # Deploy: commands
 
-Source: `compose.yaml`, `docs/deployment.md`, `docs/configuration.md`,
-`docs/development.md`. Run from the repository clone root unless stated.
+Source: `compose.yaml`, `docs/deployment.en.md`, `docs/configuration.en.md`,
+`docs/development.en.md`. Run from the repository clone root unless stated.
 
 ## Compose (SourceRudder + SearXNG on loopback)
 
@@ -50,7 +50,7 @@ gh attestation verify sourcerudder_<version>_linux_<arch>.tar.gz \
 ```
 
 Install, as root, the matching release set as one atomic unit
-(`docs/deployment.md`, "Kubernetes and systemd"): the binary under
+(`docs/deployment.en.md`, "Kubernetes and systemd"): the binary under
 `/opt/sourcerudder/bin/sourcerudder`, plus `/opt/sourcerudder/VERSION`,
 `/opt/sourcerudder/IMAGE`, the root-owned
 `/etc/sourcerudder/release/BINARY_SHA256`, and the rendered
@@ -86,12 +86,12 @@ go build -o bin/sourcerudder ./cmd/sourcerudder
 ```
 
 For HTTP, export `SOURCERUDDER_AUTH_KEY` in the environment instead of passing
-`-auth-key` (flags leak through process listings; `docs/configuration.md`).
+`-auth-key` (flags leak through process listings; `docs/configuration.en.md`).
 
 ## YouTube transcripts (optional host pieces)
 
 Only when the user wants `fetch_youtube_transcript`: follow
-`docs/deployment.md`, "YouTube transcripts" (`deploy/youtube/install-bgutil.sh`,
+`docs/deployment.en.md`, "YouTube transcripts" (`deploy/youtube/install-bgutil.sh`,
 `deploy/youtube/install-ytdlp.sh`, the `yt-dlp-update.timer`, and the bgutil
 server bound to `127.0.0.1:4416`). Never publish the bgutil port beyond
 loopback: it is unauthenticated.

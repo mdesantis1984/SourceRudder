@@ -1,6 +1,6 @@
 # Configuración
 
-[English](configuration.md) | [Español](configuration.es.md)
+[Español](configuration.md) | [English](configuration.en.md)
 
 SourceRudder 3.0.0 se ejecuta como `sourcerudder`. Se configura con flags, variables de entorno y manifiestos de despliegue. Los flags no vacíos tienen prioridad sobre el entorno y luego sobre los valores predeterminados.
 

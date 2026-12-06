@@ -10,7 +10,7 @@ A self-hosted, MCP-native research gateway that brings search, safe retrieval,
 local synthesis, caching, history, and operator-curated knowledge behind one
 stable interface.
 
-[Documentation](docs/mcp-clients.md) · [Install](#use-it-from-an-agent) · [Architecture](docs/architecture.md) · [English](README.md) | [Español](README.es.md)
+[Documentation](docs/mcp-clients.en.md) · [Install](#use-it-from-an-agent) · [Architecture](docs/architecture.en.md) · [Español](README.md) | [English](README.en.md)
 
 <p align="center">
   <a href="https://github.com/mdesantis1984/SourceRudder/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mdesantis1984/SourceRudder/actions/workflows/ci.yml/badge.svg?branch=main"></a>
@@ -39,14 +39,14 @@ the **route to the evidence matters as much as the answer**.
 - **Evidence, not verdicts.** Every tool returns stable result arrays, source
   metadata, strategy IDs, warnings, errors, cache state, and explicit partial
   outcomes, so a downstream agent can decide whether to continue, retry,
-  degrade, or stop ([research surface](docs/research-surface.md)).
+  degrade, or stop ([research surface](docs/research-surface.en.md)).
 - **Governable routing.** Self-hosted routing, authenticated HTTP, local
   `stdio`, SSRF-bounded fetch behavior, observable metrics, and an optional
-  immutable local corpus ([architecture](docs/architecture.md)).
+  immutable local corpus ([architecture](docs/architecture.en.md)).
 - **No black-box claims.** External searches still contact the providers you
   configure; with the default `WEB_PROVIDERS`, `search_web` also queries the
   third-party services Keenable and Exa. Local synthesis is deterministic, not
-  an undisclosed LLM call ([boundaries](docs/research-surface.md#control-without-black-box-claims)).
+  an undisclosed LLM call ([boundaries](docs/research-surface.en.md#control-without-black-box-claims)).
 
 ### Why SourceRudder
 
@@ -64,24 +64,24 @@ The latest published tag is `v3.0.0`. Each state below is kept apart on purpose.
 
 - 30 MCP tools over `stdio` and authenticated HTTP: 17 source-specific search
   tools, bounded fetch and extraction, deterministic synthesis, and stateful
-  utilities ([research surface](docs/research-surface.md)).
+  utilities ([research surface](docs/research-surface.en.md)).
 - `search_web` fan-out: the query goes to SearXNG, Keenable, and Exa in
   parallel and the answers are merged, interleaved and deduplicated by
   canonical URL. The provider list is `WEB_PROVIDERS` / `-web-providers`
   (default `searxng,keenable,exa`); no API key is read. A failed or
   rate-limited provider is skipped for a cool-down and never fails the call.
   Only `search_web` fans out; `search_doc_oficial` and the other tools keep
-  their single backend ([configuration](docs/configuration.md)).
+  their single backend ([configuration](docs/configuration.en.md)).
 - Server-side result sets with cursor paging and compact text formats for
-  token savings ([paging](docs/research-surface.md#paging-and-token-savings)).
+  token savings ([paging](docs/research-surface.en.md#paging-and-token-savings)).
 - Optional immutable local-index corpus, Prometheus metrics, and Docker
-  Compose, Kubernetes, and systemd deployment assets ([deployment](docs/deployment.md)).
+  Compose, Kubernetes, and systemd deployment assets ([deployment](docs/deployment.en.md)).
 
 **Verified** (observed, with the evidence in the linked documents):
 
 - 30 registered tools and the guide resource over `stdio` and authenticated
-  HTTP, with stable strategy IDs ([research surface](docs/research-surface.md#available-today),
-  [MCP clients](docs/mcp-clients.md)).
+  HTTP, with stable strategy IDs ([research surface](docs/research-surface.en.md#available-today),
+  [MCP clients](docs/mcp-clients.en.md)).
 - Before/after cost and quality measurement of the search responses on a fixed
   corpus ([measurement](docs/quality/search-result-quality-measurement.md)).
 
@@ -89,7 +89,7 @@ The latest published tag is `v3.0.0`. Each state below is kept apart on purpose.
 
 - GitHub release `v3.0.0` with public archives and a GHCR image, with
   checksums, SBOM, provenance, and attestations. SourceRudder 2.0.0 was the
-  first public release under this name ([changelog](CHANGELOG.md)).
+  first public release under this name ([changelog](CHANGELOG.en.md)).
 
 **Planned or not released:**
 
@@ -114,9 +114,9 @@ docker compose logs -f sourcerudder
 
 Success signal: `/healthz` answers, Compose shows the `sourcerudder` service
 running on `127.0.0.1:${SOURCERUDDER_PORT:-8080}`, and an MCP `tools/list`
-through [an MCP client](docs/mcp-clients.md) returns 30 tools. Stop it with
+through [an MCP client](docs/mcp-clients.en.md) returns 30 tools. Stop it with
 `docker compose down`. To build, test, or run without Compose, see the
-[development guide](docs/development.md).
+[development guide](docs/development.en.md).
 
 ## Local QA environment
 
@@ -141,7 +141,7 @@ An MCP client calls one of the 30 tools; routing picks the connector. Only
 parallel and the merged, deduplicated evidence returns with per-provider
 warnings. A failed or rate-limited provider is skipped for a cool-down and
 never fails the call. Query text reaches those third-party services unless the
-operator sets `WEB_PROVIDERS=searxng`. Full detail: [architecture](docs/architecture.md).
+operator sets `WEB_PROVIDERS=searxng`. Full detail: [architecture](docs/architecture.en.md).
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "lineColor": "#6e7781", "textColor": "#1f2328", "edgeLabelBackground": "#ffffff"}}}%%
@@ -217,20 +217,20 @@ exposing a port beyond loopback.
 
 | Capability | Evidence | Limit |
 |---|---|---|
-| 30 MCP tools over `stdio` and authenticated HTTP | [MCP clients](docs/mcp-clients.md) | Expose HTTP only through a private network or a TLS reverse proxy ([Security](SECURITY.md)). |
-| 17 search tools with server-side result sets and cursor paging | [Research surface](docs/research-surface.md) | A cursor only works with the tool that issued it; sets are per process, in memory, with a 15-minute TTL. |
-| `search_web` fan-out to SearXNG, Keenable, and Exa (`WEB_PROVIDERS`, default `searxng,keenable,exa`; no API key read) | [Configuration](docs/configuration.md) | Query text goes to those third-party services unless the operator sets `WEB_PROVIDERS=searxng`. A failed provider is skipped for a cool-down. Merged on `develop`, unreleased. |
-| Bounded retrieval with SSRF controls on redirects and resolved targets | [Architecture](docs/architecture.md#contract-and-safety-boundaries) | Public URLs only; explicit blocked and degraded states instead of silent retries. |
-| Optional read-only local index | [Configuration](docs/configuration.md#search-backends-and-local-index) | One validated JSON corpus; no crawling, no web fallback. |
-| Deterministic local synthesis | [Research surface](docs/research-surface.md) | Grouping, comparison, and summarization only; no undisclosed LLM call. |
-| Prometheus metrics, health endpoint, Compose, Kubernetes, and systemd assets | [Deployment](docs/deployment.md), [Operations](docs/operations.md) | Published ports bind to loopback; a healthy process does not prove every provider is healthy. |
+| 30 MCP tools over `stdio` and authenticated HTTP | [MCP clients](docs/mcp-clients.en.md) | Expose HTTP only through a private network or a TLS reverse proxy ([Security](SECURITY.en.md)). |
+| 17 search tools with server-side result sets and cursor paging | [Research surface](docs/research-surface.en.md) | A cursor only works with the tool that issued it; sets are per process, in memory, with a 15-minute TTL. |
+| `search_web` fan-out to SearXNG, Keenable, and Exa (`WEB_PROVIDERS`, default `searxng,keenable,exa`; no API key read) | [Configuration](docs/configuration.en.md) | Query text goes to those third-party services unless the operator sets `WEB_PROVIDERS=searxng`. A failed provider is skipped for a cool-down. Merged on `develop`, unreleased. |
+| Bounded retrieval with SSRF controls on redirects and resolved targets | [Architecture](docs/architecture.en.md#contract-and-safety-boundaries) | Public URLs only; explicit blocked and degraded states instead of silent retries. |
+| Optional read-only local index | [Configuration](docs/configuration.en.md#search-backends-and-local-index) | One validated JSON corpus; no crawling, no web fallback. |
+| Deterministic local synthesis | [Research surface](docs/research-surface.en.md) | Grouping, comparison, and summarization only; no undisclosed LLM call. |
+| Prometheus metrics, health endpoint, Compose, Kubernetes, and systemd assets | [Deployment](docs/deployment.en.md), [Operations](docs/operations.en.md) | Published ports bind to loopback; a healthy process does not prove every provider is healthy. |
 
 ## Explore the repository
 
 Evaluate it with the [quick proof](#quick-proof), connect it with the
-[MCP client guide](docs/mcp-clients.md), operate it starting from
-[deployment](docs/deployment.md), and extend it through
-[Contributing](CONTRIBUTING.md) with an approved issue.
+[MCP client guide](docs/mcp-clients.en.md), operate it starting from
+[deployment](docs/deployment.en.md), and extend it through
+[Contributing](CONTRIBUTING.en.md) with an approved issue.
 
 | Path | What is there |
 |---|---|
@@ -238,13 +238,13 @@ Evaluate it with the [quick proof](#quick-proof), connect it with the
 | [`internal/`](internal/) | Connectors (including the `search_web` fan-out), MCP server, fetch, cache, and search planning |
 | [`pkg/`](pkg/types/) | Public Go request and response types |
 | [`skill/`](skill/sourcerudder/SKILL.md) | Portable agent skill to deploy, connect, verify, and upgrade SourceRudder |
-| [`docs/`](docs/architecture.md) | [Architecture](docs/architecture.md), [research surface](docs/research-surface.md), [configuration](docs/configuration.md), [deployment](docs/deployment.md), [operations](docs/operations.md), [MCP clients](docs/mcp-clients.md), [development](docs/development.md), [brand and community recognition](docs/brand.md), [quality](docs/quality/search-result-quality-measurement.md), [legal](docs/legal/README.md) |
+| [`docs/`](docs/architecture.en.md) | [Architecture](docs/architecture.en.md), [research surface](docs/research-surface.en.md), [configuration](docs/configuration.en.md), [deployment](docs/deployment.en.md), [operations](docs/operations.en.md), [MCP clients](docs/mcp-clients.en.md), [development](docs/development.en.md), [brand and community recognition](docs/brand.en.md), [quality](docs/quality/search-result-quality-measurement.md), [legal](docs/legal/README.en.md) |
 | [`deploy/`](deploy/) | Compose quality stack, Kubernetes, systemd, and YouTube transcript assets |
 | [`configs/`](configs/) | Example configuration and local-index corpus |
 | [`scripts/`](scripts/) · [`tests/`](tests/) | Quality baseline, release gate, brand exporter, and QA checks |
-| [`MIGRATION-TO-2.0.md`](MIGRATION-TO-2.0.md) | Migration from the historical IA_Buscar line |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Development workflow and tests |
-| [`SECURITY.md`](SECURITY.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md) | Policies, history, and acknowledgements |
+| [`MIGRATION-TO-2.0.md`](MIGRATION-TO-2.0.en.md) | Migration from the historical IA_Buscar line |
+| [`CONTRIBUTING.md`](CONTRIBUTING.en.md) | Development workflow and tests |
+| [`SECURITY.md`](SECURITY.en.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.en.md) · [`CHANGELOG.md`](CHANGELOG.en.md) · [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.en.md) | Policies, history, and acknowledgements |
 
 ## License and release
 

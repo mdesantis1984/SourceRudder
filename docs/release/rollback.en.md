@@ -1,6 +1,6 @@
 # SourceRudder Release Rollback
 
-[English](rollback.md) | [Español](rollback.es.md)
+[Español](rollback.md) | [English](rollback.en.md)
 
 This runbook applies to SourceRudder releases after repository and release
 gates have completed.

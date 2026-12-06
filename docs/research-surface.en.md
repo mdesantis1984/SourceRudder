@@ -1,4 +1,4 @@
-[English](research-surface.md) | [Español](research-surface.es.md)
+[Español](research-surface.md) | [English](research-surface.en.md)
 
 # Research surface
 
@@ -28,7 +28,7 @@ keep JSON arrays for `results`, `sourcesUsed`, `warnings`, and `errors`;
 | Distribution | Public 3.0.0 archives and GHCR image with checksums, SBOM, provenance, and attestations. |
 
 Connectors include SearXNG, the keyless hosted web providers Keenable and Exa
-(the `search_web` fan-out; see [architecture](architecture.md)), GitHub, Stack
+(the `search_web` fan-out; see [architecture](architecture.en.md)), GitHub, Stack
 Overflow, npm, NuGet, PyPI, Docker Hub, and the official-documentation
 registry. Relevant strategy IDs remain stable across tools, including
 `official_doc_registry_search`, `official_doc_web_fallback`,
@@ -49,7 +49,7 @@ Failed calls return `isError: true` with a readable message.
 {"name": "search_web", "arguments": {"query": "golang context cancellation", "cursor": "<nextCursor>", "format": "compact"}}
 ```
 
-See [Configuration](configuration.md#result-sets-and-paging) and the
+See [Configuration](configuration.en.md#result-sets-and-paging) and the
 [before/after measurement](quality/search-result-quality-measurement.md).
 
 ## Control without black-box claims

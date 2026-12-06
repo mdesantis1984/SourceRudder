@@ -1,4 +1,4 @@
-[English](README.md) | [Español](README.es.md)
+[Español](README.md) | [English](README.en.md)
 
 # SourceRudder 2.0 local live-search baseline
 

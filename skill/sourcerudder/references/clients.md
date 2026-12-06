@@ -1,6 +1,6 @@
 # Connect MCP clients
 
-Source: `docs/mcp-clients.md` (it has every tested configuration; this file is
+Source: `docs/mcp-clients.en.md` (it has every tested configuration; this file is
 the short path). Use HTTP or `stdio` for one server entry, never both. Export
 `SOURCERUDDER_AUTH_KEY` to the client process for HTTP; never paste the value.
 

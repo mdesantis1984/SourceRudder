@@ -1,6 +1,6 @@
 # Historial de Cambios
 
-[English](CHANGELOG.md) | [Español](CHANGELOG.es.md)
+[Español](CHANGELOG.md) | [English](CHANGELOG.en.md)
 
 Este archivo documenta los cambios relevantes de SourceRudder.
 
@@ -109,6 +109,9 @@ Este archivo documenta los cambios relevantes de SourceRudder.
 
 ### Cambiado
 
+- El español es ahora el idioma principal de la documentación: cada `X.es.md`
+  pasó a ser `X.md`, la versión en inglés vive en `X.en.md` y cada página abre
+  con el selector de idioma «Español | English», con el español primero.
 - `search_youtube` busca en YouTube directamente con yt-dlp
   (`--flat-playlist --dump-single-json ytsearchN:<consulta>`, como lo hace
   music.thiscloud.com.ar) y suma canal (`author`), duración, vistas y descripción
@@ -288,7 +291,7 @@ Este archivo documenta los cambios relevantes de SourceRudder.
   SourceRudder.
 - `IA_BUSCAR_AUTH_KEY` y `IA_BUSCAR_PORT` fueron reemplazadas por
   `SOURCERUDDER_AUTH_KEY` y `SOURCERUDDER_PORT`.
-- Consulte [Migración a 2.0](MIGRATION-TO-2.0.es.md) para los pasos de
+- Consulte [Migración a 2.0](MIGRATION-TO-2.0.md) para los pasos de
   actualización y reversión.
 
 ### Contratos preservados
