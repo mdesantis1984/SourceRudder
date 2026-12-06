@@ -1,18 +1,18 @@
-[English](CONTRIBUTING.md) | [Español](CONTRIBUTING.es.md)
+[Español](CONTRIBUTING.md) | [English](CONTRIBUTING.en.md)
 
-# Contributing to SourceRudder
+# Contribuir a SourceRudder
 
-Contributions should be small, verifiable, and tied to a concrete issue. For local development and QA details, see the [development guide](docs/development.md).
+Las contribuciones deben ser pequeñas, verificables y estar vinculadas a un issue concreto. Para el desarrollo local y QA, consulte la [guía de desarrollo](docs/development.md).
 
-## Before coding
+## Antes de programar
 
-1. Check for an existing issue; open or request one for significant work.
-2. Agree on scope, observable behavior, and acceptance criteria.
-3. Report vulnerabilities privately through the process in [SECURITY.md](SECURITY.md).
+1. Revise si ya existe un issue; abra o solicite uno para trabajo significativo.
+2. Acuerde alcance, comportamiento observable y criterios de aceptación.
+3. Reporte vulnerabilidades de forma privada según [SECURITY.md](SECURITY.md).
 
-Maintainers may exempt trivial text corrections from the issue-first rule.
+Los maintainers pueden exceptuar correcciones triviales de texto de la regla de issue previo.
 
-## Set up
+## Preparar el entorno
 
 ```bash
 git clone https://github.com/mdesantis1984/SourceRudder.git
@@ -21,37 +21,37 @@ go mod download
 go test ./...
 ```
 
-SourceRudder 2.0 uses Go `1.27.4`. Docker Compose v2 and Python 3 are required for the QA and quality suites.
+SourceRudder 2.0 usa Go `1.27.4`. Docker Compose v2 y Python 3 son necesarios para las suites de QA y calidad.
 
-## Verify your change
+## Verificar el cambio
 
-Run the smallest relevant check while iterating, then the full set before requesting review:
+Ejecute el control más acotado durante la iteración y el conjunto completo antes de pedir revisión:
 
 ```bash
-# Focused Go test
+# Test Go focalizado
 go test ./internal/auth -run TestValidator
 
-# Full Go checks
+# Controles Go completos
 go build ./...
 go vet ./...
 go test ./...
 go test -race ./...
 
-# Python quality tests
+# Tests de calidad Python
 python3 -m unittest discover -s scripts/quality -p 'test_*.py' -v
 
-# Validate the QA Compose definition without starting containers
+# Validar la definición Compose de QA sin iniciar contenedores
 docker compose -f deploy/qa/docker-compose.yml config --quiet
 ```
 
-Run the standalone Kubernetes-manifest and QA shell tests when the affected scope requires them:
+Ejecute los tests shell independientes de manifiestos Kubernetes y QA cuando el alcance afectado lo requiera:
 
 ```bash
 bash tests/k8s/k8s_deployment_test.sh
 bash tests/qa/qa_scripts_test.sh
 ```
 
-When a change affects the local QA stack, also run its scoped lifecycle:
+Cuando un cambio afecte el stack QA local, ejecute también su ciclo acotado:
 
 ```bash
 make qa-up
@@ -59,11 +59,11 @@ make qa-smoke
 make qa-down
 ```
 
-The QA scripts only manage the `sourcerudder-qa` project. They are local verification, not a production rollout.
+Los scripts de QA solo administran el proyecto `sourcerudder-qa`. Son verificación local, no un despliegue a producción.
 
-## Branches, commits, and pull requests
+## Ramas, commits y pull requests
 
-Use descriptive branches such as `feat/local-index-ranking` or `fix/http-auth-header`. Keep each commit a reviewable work unit: include its tests and documentation, and do not mix unrelated refactors or bulk formatting.
+Use ramas descriptivas como `feat/local-index-ranking` o `fix/http-auth-header`. Mantenga cada commit como una unidad de trabajo revisable: incluya sus tests y documentación, y no mezcle refactors no relacionados ni formateo masivo.
 
 Use Conventional Commits:
 
@@ -73,14 +73,14 @@ fix(auth): reject empty bearer tokens
 docs(clients): clarify remote headers
 ```
 
-Do not add `Co-Authored-By` trailers, automated attribution, secrets, local output, binaries, or temporary evidence.
+No agregues trailers `Co-Authored-By`, atribución automática, secretos, salidas locales, binarios ni evidencia temporal.
 
-Pull requests must link the approved issue (for example, `Closes #123`), explain the behavioral change, list commands actually run, and state risks, limits, and rollback steps. The release gate enforces a 1,000-line authored budget against the merge base; split larger work into reviewable units unless an approved, tracked exception applies.
+Los pull requests deben vincular el issue aprobado (por ejemplo, `Closes #123`), explicar el cambio de comportamiento, listar los comandos realmente ejecutados e indicar riesgos, límites y pasos de rollback. El release gate aplica un presupuesto de 1.000 líneas autoradas contra el merge base; divida el trabajo mayor en unidades revisables salvo que exista una excepción aprobada y registrada.
 
-Wait for CI and the release gate before requesting merge. This repository documents and verifies changes; it does not authorize or perform production rollouts.
+Espere a CI y al release gate antes de solicitar merge. Este repositorio documenta y verifica cambios; no autoriza ni realiza despliegues a producción.
 
-## Compatibility and license
+## Compatibilidad y licencia
 
-Keep MCP tool names, JSON fields, flags, environment variables, and other wire contracts exactly as implemented. In particular, use `sourcerudder` and `SOURCERUDDER_AUTH_KEY`; do not rename external contracts in documentation.
+Conserve exactamente los nombres de herramientas MCP, campos JSON, flags, variables de entorno y demás contratos de red implementados. En particular, use `sourcerudder` y `SOURCERUDDER_AUTH_KEY`; no cambie contratos externos en la documentación.
 
-SourceRudder and its accepted contributions are distributed under the repository's [MIT License](LICENSE). Any future licensing change must be explicit and prospective.
+SourceRudder y sus contribuciones aceptadas se distribuyen bajo la [Licencia MIT](LICENSE) del repositorio. Cualquier cambio futuro de licencia debe ser explícito y prospectivo.

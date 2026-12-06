@@ -526,9 +526,9 @@ test_qa_smoke_sends_authorization_bearer() {
   assert_grep "Bearer" "$script" "smoke.auth.bearer" || return 1
 }
 
-test_qa_smoke_asserts_twenty_nine_tools() {
-  # B3 gate: the live binary registers exactly 29 tools (post-restore-runtime-contract).
-  # The smoke MUST assert 29 — neither 25 (the pre-restoration count) nor any
+test_qa_smoke_asserts_thirty_tools() {
+  # B3 gate: the live binary registers exactly 30 tools (post-restore-runtime-contract).
+  # The smoke MUST assert 30 — neither 25 (the pre-restoration count) nor any
   # other drift. Drift detection is enforced by the adjacent test that
   # # cross-checks the count against the source.
   local server="$REPO_ROOT/internal/mcp/server.go"
@@ -537,13 +537,13 @@ test_qa_smoke_asserts_twenty_nine_tools() {
   assert_file_exists "$smoke" || return 1
   local live_count
   live_count=$(grep -cE '\{Name:[[:space:]]*"' "$server" || true)
-  if [ "$live_count" -ne 29 ]; then
-    record_fail "live tool count is $live_count, not 29; B3 gate premise broken"
+  if [ "$live_count" -ne 30 ]; then
+    record_fail "live tool count is $live_count, not 30; B3 gate premise broken"
     return 1
   fi
   local smoke_count
   smoke_count=$(grep -E "^EXPECTED_TOOLS=" "$smoke" | head -1 | sed -E 's/^EXPECTED_TOOLS=//')
-  assert_eq "$smoke_count" "29" "smoke EXPECTED_TOOLS vs 29-tool runtime contract" || return 1
+  assert_eq "$smoke_count" "30" "smoke EXPECTED_TOOLS vs 30-tool runtime contract" || return 1
 }
 
 # ---- Phase 4: Makefile and README additive appends -------------------------
@@ -590,7 +590,7 @@ test_makefile_existing_targets_unchanged() {
 
 test_readme_qa_section_appended() {
   # 4.3: README must have a `## Local QA environment` section.
-  local f="$REPO_ROOT/README.md"
+  local f="$REPO_ROOT/README.en.md"
   assert_file_exists "$f" || return 1
   if ! grep -qE '^## Local QA environment' "$f"; then
     record_fail "README: missing `## Local QA environment` section"
@@ -604,7 +604,7 @@ test_readme_documents_env_qa_dev_only() {
   # production credential here — the file exists only so a developer can
   # drop in a local key without exporting env vars. The doc must also
   # call out the dev-only nature explicitly.
-  local f="$REPO_ROOT/README.md"
+  local f="$REPO_ROOT/README.en.md"
   assert_file_exists "$f" || return 1
   local content
   content=$(cat "$f")
@@ -619,8 +619,8 @@ test_readme_documents_env_qa_dev_only() {
 }
 
 test_readme_has_canonical_license_section() {
-  # README.md is the canonical English document; its license section must remain.
-  local f="$REPO_ROOT/README.md"
+  # README.en.md is the canonical English document; its license section must remain.
+  local f="$REPO_ROOT/README.en.md"
   assert_file_exists "$f" || return 1
   if ! grep -qE '^## License' "$f"; then
     record_fail "README: missing canonical `## License` section"
@@ -697,10 +697,10 @@ test_diff_is_additive_only_under_budget() {
     makefile_qa_lines=$(grep -E '^\.PHONY:.*qa-|^qa-' "$REPO_ROOT/Makefile" -c 2>/dev/null || echo 0)
     added=$((added + makefile_qa_lines))
   fi
-  if [ -f "$REPO_ROOT/README.md" ]; then
+  if [ -f "$REPO_ROOT/README.en.md" ]; then
     # Count only the Local QA environment section.
     local readme_qa_lines
-    readme_qa_lines=$(awk '/^## Local QA environment/,0' "$REPO_ROOT/README.md" | wc -l || echo 0)
+    readme_qa_lines=$(awk '/^## Local QA environment/,0' "$REPO_ROOT/README.en.md" | wc -l || echo 0)
     added=$((added + readme_qa_lines))
   fi
   if [ "$added" -gt 800 ]; then
@@ -743,7 +743,7 @@ main() {
   run_test test_qa_down_preserves_volumes
   run_test test_qa_smoke_probes_healthz
   run_test test_qa_smoke_probes_tools_list_actual_count
-  run_test test_qa_smoke_asserts_twenty_nine_tools
+  run_test test_qa_smoke_asserts_thirty_tools
   run_test test_qa_smoke_probes_search_web_empty_uncached
   run_test test_qa_smoke_sends_authorization_bearer
 

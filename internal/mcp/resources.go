@@ -48,7 +48,7 @@ y cómo interpretar cada respuesta. Léela una vez antes de construir tu primer 
 
 | Familia       | Tools                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Cuándo usarla |
 |---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|
-| Búsqueda      | search_web, search_news, search_doc_oficial, search_local_index, search_github, search_github_pr, search_github_issue, search_stackoverflow, search_npm, search_nuget, search_pypi, search_docker_hub, search_academic, search_reddit, search_youtube, search_images                                                                                                                                                                                                                                                                                                                                  | Obtener una lista de SearchResultItem para responder a una pregunta. |
+| Búsqueda      | search_web, search_news, search_doc_oficial, search_local_index, search_github, search_github_pr, search_github_issue, search_stackoverflow, search_npm, search_nuget, search_pypi, search_docker_hub, search_academic, search_reddit, search_youtube, search_images, search_tech_news                                                                                                                                                                                                                                                                                                                                  | Obtener una lista de SearchResultItem para responder a una pregunta. |
 | Fetch/extract | fetch_url, fetch_and_extract, extract_structured, fetch_youtube_transcript                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Traer el contenido de una URL específica que ya conoces. |
 | Validación    | validate_url, check_link_status                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Comprobar accesibilidad y seguridad (no SSRF) de una URL o lote de URLs. |
 | Síntesis      | summarize_results, deep_research, compare_sources                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Resumir, organizar o comparar un array de SearchResultItem. |
@@ -56,11 +56,12 @@ y cómo interpretar cada respuesta. Léela una vez antes de construir tu primer 
 
 ## 2. Familia de búsqueda — cuándo invocar cada tool
 
-- search_web — fallback general. Usa SearxNG y respeta language, timeRange, safeSearch.
-- search_news — artículos recientes. Resuelve con SearxNG (categoría news). El planner resuelve timeRange="week" cuando detecta intent "news".
+- search_web — fallback general. Consulta en paralelo SearxNG y los proveedores hosted sin API key habilitados (Keenable y Exa por defecto; flag -web-providers / env WEB_PROVIDERS) y combina los resultados: intercalados para que ningún proveedor llene solo el tope, deduplicados por URL canónica, con el proveedor de cada ítem en source. Es un fan-out, no una cadena de fallback: un proveedor caído, lento o con rate limit nunca falla la llamada; se saltea durante un cool-down (60 s o el Retry-After recibido) y se informa en warnings. Con los proveedores habilitados, el query sale de la LAN hacia esos servicios de terceros. Respeta language, timeRange, safeSearch (solo SearxNG los aplica). Mantiene strategy="searxng" cuando SearxNG contribuyó; sourcesUsed lista los proveedores que respondieron.
+- search_news — artículos recientes. Resuelve con SearxNG (categoría news).
 - search_doc_oficial — resolves Go and SearXNG through the bounded SourceRudder authoritative registry. Use filters.library to override query inference; filters.version is requested but not verified. Validated results use strategy="official_doc_registry_search". Unknown, ambiguous, failed, or unvalidated requests retain strategy="official_doc_web_fallback" and general web results.
 - search_local_index — busca en un corpus JSON curado por el operador cuando LOCAL_INDEX_PATH está configurado y devuelve strategy="local_index_lexical". Sin corpus devuelve strategy="local_index_unavailable". Nunca recorre el filesystem, hace requests de red ni redirige a búsqueda web.
 - search_github, search_github_pr, search_github_issue — endpoints de GitHub. search_github_pr y search_github_issue leen filters.state ("open" / "closed") para reducir el resultado.
+- search_tech_news — noticias de tecnología e ingeniería de software: Hacker News (Algolia), Google News RSS y feeds RSS/Atom curados, sin clave.
 - search_stackoverflow, search_npm, search_nuget, search_pypi, search_docker_hub, search_academic, search_youtube, search_images — conectores dedicados a un proveedor.
 - search_reddit — posts públicos de Reddit indexados por el SearXNG local. Agrega la restricción site:reddit.com, acepta solo URLs de hilos públicos y devuelve strategy="searxng_reddit_index". Un fallo de SearXNG devuelve partial=true con warnings; un resultado 200 vacío es un resultado vacío real.
 
@@ -68,13 +69,18 @@ y cómo interpretar cada respuesta. Léela una vez antes de construir tu primer 
 
 ` + "```json" + `
 {
-  "query": "<string, requerido>",
-  "maxResults": <integer, default 10>,
+  "query": "<string, requerido salvo que se envíe cursor>",
+  "maxResults": <integer, tamaño de página: default 10 (20 en search_web), tope 100; con cursor se mantiene el de la primera página>,
+  "cursor": "<string, nextCursor de una llamada anterior; sola basta, opcional>",
+  "format": "<enum: 'json' (default) | 'compact'>",
+  "detail": "<enum: 'titles' | 'snippets' (default) | 'full'; solo con format=compact>",
   "language": "<string BCP-47, ej: 'en', 'es'>",
-  "safeSearch": <boolean, default false>,
+  "safeSearch": <boolean, default true (moderado); false lo desactiva y deja pasar dominios adultos>,
   "timeRange": "<enum: '' | 'day' | 'week' | 'month' | 'year'>"
 }
 ` + "```" + `
+
+Sin query ni cursor la tool devuelve invalid_arguments: provide query or cursor. Se descartan los resultados sin host en la URL y, con safeSearch activo, los de dominios o títulos para adultos; la respuesta lo informa en warnings con la cantidad.
 
 timeRange se reenvía a SearxNG; los conectores que no hablan SearxNG lo ignoran en silencio. No envíes valores fuera de ese enum; el servidor los aceptará pero el upstream los rechazará.
 
@@ -84,11 +90,18 @@ timeRange se reenvía a SearxNG; los conectores que no hablan SearxNG lo ignoran
 |------------|--------------------|-------------|
 | query      | string             | El query que recibió el server. |
 | results    | SearchResultItem[] | SIEMPRE un array (nunca null, nunca ausente), aunque esté vacío. Cada elemento es SearchResultItem. |
-| strategy   | string, opcional   | Backend concreto que respondió: "searxng", "searxng_reddit_index", "official_doc_registry_search", "official_doc_web_fallback", "local_index_lexical", "local_index_unavailable". Te dice si la tool habló con un proveedor real. |
+| strategy   | string, opcional   | Backend concreto que respondió: "searxng", "searxng_reddit_index", "official_doc_registry_search", "official_doc_web_fallback", "local_index_lexical", "local_index_unavailable". En search_web se mantiene "searxng" cuando SearxNG contribuyó; "web_providers" indica que el operador quitó searxng de WEB_PROVIDERS y respondieron solo los proveedores hosted. Te dice si la tool habló con un proveedor real. |
 | cached     | bool, opcional     | true si la respuesta vino del caché en proceso. |
 | partial    | bool, opcional     | true cuando hubo degradación upstream (timeouts, 5xx, 429). Distingue "el upstream nos dio una respuesta incompleta" de "todo OK". |
-| warnings   | string[], opcional | Lista de advertencias accionables (configuración, intent del planner, etc.). |
+| warnings   | string[], opcional | Lista de advertencias accionables (configuración, intent del planner, proveedores de search_web en cool-down, etc.). |
 | errors     | string[], opcional | Lista de errores que impidieron recuperar datos. Se omite cuando está vacía. |
+| resultSetId | string, opcional  | ID opaco (rs_ + 16 caracteres) de la copia completa de los resultados de esta búsqueda, guardada en el servidor unos 15 minutos. |
+| total      | integer            | Cantidad de resultados guardados en el set (puede superar maxResults). |
+| nextCursor | string, opcional   | Cursor opaco para la página siguiente. Solo aparece cuando quedan resultados. |
+
+Paginación sin recortar: maxResults es el tamaño de página que elige quien llama, no un límite de lo que se obtiene. Para ver el resto, repite la tool con cursor = nextCursor (y el maxResults que prefieras): no hace ninguna petición de red. query sigue siendo requerido; si difiere de la original se añade un warning y se usa el set guardado. Un cursor mal formado devuelve invalid_cursor: <motivo>. Un set desconocido o vencido devuelve el error result_set_not_found: <id> (expired or unknown; run the search again); en ese caso vuelve a buscar.
+
+Resultado de tools/call: structuredContent trae siempre la respuesta completa (objeto JSON); content trae un único bloque de texto. Con format=json (default) el texto es ese mismo JSON minificado. Con format=compact es texto de una línea por resultado (título | url | snippet), con detail=titles|snippets|full. Algunos clientes truncan el texto largo: para páginas grandes usa format=compact con detail=titles.
 
 summary, keyFindings, sourcesUsed, confidence siguen presentes para compatibilidad pero NO son la fuente de verdad. La síntesis real se hace con las tools dedicadas de la familia 5.
 
@@ -210,7 +223,7 @@ Los tools fetch, fetch_and_extract, extract_structured, validate_url y check_lin
 Configuración expuesta al operador:
 
 - --fetch-timeout-ms (default 30000) — timeout del ciclo completo. También leíble vía env var FETCH_TIMEOUT_MS; el flag CLI gana cuando ambos están configurados.
-- Variable de entorno FETCH_USER_AGENT (default: SourceRudder/3.0.0).
+- Variable de entorno FETCH_USER_AGENT (default: User-Agent de Chrome de escritorio; un valor explícito se respeta sin cambios).
 - FETCH_MAX_REDIRECTS (default 5).
 - FETCH_MAX_ATTEMPTS (default 3).
 - Backoff: exponencial con jitter determinístico, base 200ms.
@@ -227,6 +240,7 @@ El contrato SearchResponse y los nombres de tools están congelados en esta rama
 
 ## 12. Changelog
 
+- **3.1.0** — search_web hace fan-out en paralelo a SearXNG y los proveedores hosted sin API key Keenable y Exa (` + "`" + `WEB_PROVIDERS` + "`" + `, por defecto ` + "`" + `searxng,keenable,exa` + "`" + `), combinando respuestas deduplicadas por URL canónica. El servidor registra 30 tools (se suman search_tech_news y fetch_youtube_transcript), la paginación usa ` + "`" + `cursor` + "`" + `/` + "`" + `nextCursor` + "`" + ` (los campos ` + "`" + `offset` + "`" + ` y ` + "`" + `resultSetId` + "`" + ` de las herramientas de búsqueda quedan retirados) y los errores de herramienta vuelven como resultado con ` + "`" + `isError: true` + "`" + ` en lugar del error JSON-RPC -32603. Los conectores e IDs de estrategia permanecen estables.
 - **3.0.0** — se retira el forwarder opcional de observaciones publicado en 2.0.0; desaparecen sus flags, variables de entorno, configuración de despliegue y forwarding síncrono. Las 28 tools MCP, sus schemas, campos JSON, conectores e IDs de estrategia permanecen estables. El runtime incorpora además la corrección de métricas HTTP y latencia de búsqueda.
 - **2.0.0** — el servidor adopta la identidad SourceRudder, el URI ` + "`" + `agent-guide://sourcerudder/wire-contract` + "`" + ` y el módulo ` + "`" + `github.com/mdesantis1984/SourceRudder` + "`" + `. Los nombres de tools, campos JSON, conectores e IDs de estrategia permanecen estables.
 - **1.5.0** — search_local_index carga un corpus JSON local, explícito y read-only al iniciar; aplica ranking lexical determinista y devuelve ` + "`" + `local_index_lexical` + "`" + `. Sin LOCAL_INDEX_PATH conserva ` + "`" + `local_index_unavailable` + "`" + `. No hay crawling, requests de red ni manejo de credenciales.

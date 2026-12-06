@@ -68,7 +68,7 @@ if [ -z "$js_node" ]; then
     js_node="$(command -v node)"
   else
     echo "Node.js >= ${NODE_MIN_MAJOR} is required and the apt candidate is too old." >&2
-    echo "Install a newer Node.js (see docs/deployment.md, 'YouTube transcripts') and re-run." >&2
+    echo "Install a newer Node.js (see docs/deployment.en.md, 'YouTube transcripts') and re-run." >&2
     exit 1
   fi
 fi
@@ -87,4 +87,4 @@ echo "yt-dlp:        $("${VENV_DIR}/bin/yt-dlp" --version)"
 echo "bgutil plugin: $("${VENV_DIR}/bin/pip" show bgutil-ytdlp-pot-provider | awk '/^Version:/ {print $2}')"
 echo "node:          ${js_node} $("$js_node" --version)"
 echo "python:        $("${VENV_DIR}/bin/python" --version 2>&1)"
-echo "Next: install the bgutil server (install-bgutil.sh) and the update timer (docs/deployment.md)."
+echo "Next: install the bgutil server (install-bgutil.sh) and the update timer (docs/deployment.en.md)."

@@ -1,18 +1,19 @@
-# SourceRudder Licensing
+# Licencia de SourceRudder
 
-[English](README.md) | [Español](README.es.md)
+[Español](README.md) | [English](README.en.md)
 
-SourceRudder releases are distributed under the repository's root [MIT License](../../LICENSE).
-The license permits commercial and non-commercial use, copying, modification,
-distribution, sublicensing, and sale subject to preserving its copyright and
-permission notice.
+Las releases de SourceRudder se distribuyen bajo la [Licencia MIT](../../LICENSE) raíz del
+repositorio. La licencia permite el uso comercial y no comercial, la copia, la
+modificación, la distribución, el sublicenciamiento y la venta, con la condición
+de conservar el aviso de copyright y el aviso de permiso.
 
-## Release verification
+## Verificación del release
 
-The release-readiness gate binds the current `Makefile` release version to the exact approved `LICENSE` bytes and
-fails if they change. This is a technical integrity check, not legal advice.
+El gate de release readiness vincula la versión actual de `Makefile` con los bytes exactos de la `LICENSE`
+aprobada y falla si cambian. Es un control técnico de integridad, no asesoramiento
+legal.
 
-Historical IA_Buscar copies retain all rights already granted under MIT. Those
-grants cannot be withdrawn from recipients. Any future licensing change must be
-explicit, reviewed through the protected contribution workflow, and applied
-only prospectively.
+Las copias históricas de IA_Buscar conservan todos los derechos ya otorgados bajo
+MIT. Esas concesiones no pueden retirarse a sus receptores. Cualquier cambio
+futuro de licencia debe ser explícito, pasar por el workflow protegido de
+contribuciones y aplicarse solo de manera prospectiva.

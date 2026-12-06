@@ -95,6 +95,7 @@ func (c *ImagesConnector) Search(ctx context.Context, req *types.SearchRequest) 
 		Cached:      false,
 	}
 	recordSearxngError("images", results, err, resp)
+	recordTimeRangeEmpty(req, resp, err)
 
 	c.cacheResults(ctx, cacheKey, resp)
 
@@ -177,11 +178,8 @@ func (c *ImagesConnector) searchSearxng(ctx context.Context, query string, maxRe
 	})
 	candidates = deduplicateImageCandidates(candidates)
 
-	results := make([]types.SearchResultItem, 0, min(maxResults, len(candidates)))
+	results := make([]types.SearchResultItem, 0, len(candidates))
 	for outputIndex, candidate := range candidates {
-		if outputIndex >= maxResults {
-			break
-		}
 		engine := candidate.item.Engine
 		if engine == "" {
 			engine = "searxng"

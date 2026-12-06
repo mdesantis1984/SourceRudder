@@ -1,7 +1,7 @@
 name: PR policy
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize, labeled, unlabeled, ready_for_review]
 
 permissions:
@@ -11,9 +11,9 @@ permissions:
 jobs:
   policy:
     name: policy
-    # pull_request_target runs the base-branch workflow without checking out
-    # pull request code, so it is safe on the private runner.
-    runs-on: [self-hosted, Linux, X64, private-sourcerudder]
+    # Runs with the read-only pull_request token on a GitHub-hosted runner, so
+    # pull requests from forks never start a job on the private runner.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         with:

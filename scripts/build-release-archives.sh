@@ -38,7 +38,7 @@ for target in $TARGETS; do
 
   CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" \
     go build -trimpath -o "$output" ./cmd/sourcerudder
-  install -m 0644 LICENSE README.md "$archive_root/"
+  install -m 0644 LICENSE README.md README.en.md "$archive_root/"
   chmod 0755 "$archive_root" "$output"
 
   if [[ "$goos" == "linux" ]]; then

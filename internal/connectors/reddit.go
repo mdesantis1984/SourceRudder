@@ -79,6 +79,7 @@ func (c *RedditConnector) Search(ctx context.Context, req *types.SearchRequest) 
 		Cached:      false,
 	}
 	recordSearxngError("reddit", results, err, resp)
+	recordTimeRangeEmpty(req, resp, err)
 
 	if resp.Results == nil {
 		resp.Results = []types.SearchResultItem{}
@@ -144,9 +145,6 @@ func (c *RedditConnector) searchSearxng(ctx context.Context, query string, maxRe
 	results := make([]types.SearchResultItem, 0, maxResults)
 	seen := make(map[string]struct{})
 	for _, item := range data.Results {
-		if len(results) >= maxResults {
-			break
-		}
 		canonicalURL, ok := canonicalRedditPostURL(item.URL)
 		if !ok {
 			continue

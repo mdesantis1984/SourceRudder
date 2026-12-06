@@ -1,37 +1,36 @@
-# Code of Conduct
+# Código de Conducta
 
-[English](CODE_OF_CONDUCT.md) | [Español](CODE_OF_CONDUCT.es.md)
+[Español](CODE_OF_CONDUCT.md) | [English](CODE_OF_CONDUCT.en.md)
 
-SourceRudder is built for rigorous technical collaboration. Everyone who
-participates is expected to make that collaboration safe, direct, and useful.
+SourceRudder se construye mediante colaboración técnica rigurosa. Se espera que
+toda persona participante contribuya a un entorno seguro, directo y útil.
 
-## Expected behavior
+## Comportamiento esperado
 
-- Discuss ideas and evidence without attacking people.
-- Give actionable feedback and explain the technical reasoning behind it.
-- Respect different backgrounds, identities, experience levels, and access needs.
-- Protect private reports, credentials, personal data, and embargoed findings.
-- Correct mistakes openly and give credit for other people's work.
+- Debata ideas y evidencia sin atacar a las personas.
+- Brinde feedback accionable y explique el razonamiento técnico.
+- Respete distintos orígenes, identidades, niveles de experiencia y necesidades de acceso.
+- Proteja reportes privados, credenciales, datos personales y hallazgos bajo embargo.
+- Corrija los errores abiertamente y reconozca el trabajo ajeno.
 
-Harassment, discrimination, threats, doxxing, sexualized conduct, deliberate
-disruption, and publishing another person's private information are not
-acceptable.
+No se aceptan acoso, discriminación, amenazas, doxxing, conductas sexualizadas,
+interrupciones deliberadas ni publicación de información privada de terceros.
 
-## Scope
+## Alcance
 
-This code applies in repository activity, project communication, events, and
-other spaces where someone represents SourceRudder.
+Este código se aplica a la actividad del repositorio, comunicaciones, eventos y
+otros espacios donde una persona represente a SourceRudder.
 
-## Reporting
+## Reportes
 
-Do not report sensitive conduct incidents in an issue. Contact a maintainer
-through the private collaboration channel used to grant repository access and
-prefix the title with `[Conduct]`. This confidential route is separate from the
-technical vulnerability process described in [SECURITY.md](SECURITY.md).
+No reporte incidentes sensibles de conducta en un issue. Contacte a un
+maintainer mediante el canal privado de colaboración utilizado para otorgar
+acceso al repositorio y comience el título con `[Conduct]`. Este canal es
+independiente del proceso técnico definido en [SECURITY.md](SECURITY.md).
 
-Maintainers will acknowledge the report privately, limit access to people who
-need it, examine available evidence, and communicate the resulting action when
-it is safe to do so. Responses may include a warning, content removal,
-temporary restriction, permanent exclusion, or referral to GitHub.
+Los maintainers acusarán recibo de forma privada, limitarán el acceso a quienes
+lo necesiten, analizarán la evidencia disponible y comunicarán la medida cuando
+sea seguro. Las respuestas pueden incluir advertencias, eliminación de contenido,
+restricciones temporales, exclusión permanente o derivación a GitHub.
 
-No one may retaliate against a person who raises a good-faith concern.
+No se permiten represalias contra quien presente una inquietud de buena fe.
