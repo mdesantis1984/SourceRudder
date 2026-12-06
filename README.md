@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/brand/campaign/sourcerudder-hero-indigo.png" width="100%" alt="SourceRudder - Dirige cada búsqueda. Ve cada fuente.">
+  <img src="docs/assets/brand/sourcerudder-hero-amanecer.png" width="100%" alt="Portada Amanecer de SourceRudder: un robot ante un amanecer sobre el horizonte, con el lema Steer every search. See every source. y las etiquetas 30 MCP tools, 17 search surfaces y No API keys.">
 </p>
 
 # SourceRudder
