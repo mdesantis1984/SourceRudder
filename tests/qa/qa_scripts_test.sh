@@ -590,7 +590,7 @@ test_makefile_existing_targets_unchanged() {
 
 test_readme_qa_section_appended() {
   # 4.3: README must have a `## Local QA environment` section.
-  local f="$REPO_ROOT/README.md"
+  local f="$REPO_ROOT/README.en.md"
   assert_file_exists "$f" || return 1
   if ! grep -qE '^## Local QA environment' "$f"; then
     record_fail "README: missing `## Local QA environment` section"
@@ -604,7 +604,7 @@ test_readme_documents_env_qa_dev_only() {
   # production credential here — the file exists only so a developer can
   # drop in a local key without exporting env vars. The doc must also
   # call out the dev-only nature explicitly.
-  local f="$REPO_ROOT/README.md"
+  local f="$REPO_ROOT/README.en.md"
   assert_file_exists "$f" || return 1
   local content
   content=$(cat "$f")
@@ -619,8 +619,8 @@ test_readme_documents_env_qa_dev_only() {
 }
 
 test_readme_has_canonical_license_section() {
-  # README.md is the canonical English document; its license section must remain.
-  local f="$REPO_ROOT/README.md"
+  # README.en.md is the canonical English document; its license section must remain.
+  local f="$REPO_ROOT/README.en.md"
   assert_file_exists "$f" || return 1
   if ! grep -qE '^## License' "$f"; then
     record_fail "README: missing canonical `## License` section"
@@ -697,10 +697,10 @@ test_diff_is_additive_only_under_budget() {
     makefile_qa_lines=$(grep -E '^\.PHONY:.*qa-|^qa-' "$REPO_ROOT/Makefile" -c 2>/dev/null || echo 0)
     added=$((added + makefile_qa_lines))
   fi
-  if [ -f "$REPO_ROOT/README.md" ]; then
+  if [ -f "$REPO_ROOT/README.en.md" ]; then
     # Count only the Local QA environment section.
     local readme_qa_lines
-    readme_qa_lines=$(awk '/^## Local QA environment/,0' "$REPO_ROOT/README.md" | wc -l || echo 0)
+    readme_qa_lines=$(awk '/^## Local QA environment/,0' "$REPO_ROOT/README.en.md" | wc -l || echo 0)
     added=$((added + readme_qa_lines))
   fi
   if [ "$added" -gt 800 ]; then

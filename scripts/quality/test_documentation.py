@@ -11,24 +11,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LINK_PATTERN = re.compile(r"(?<!!)\[[^]]*\]\(([^)]+)\)")
 PAIRS = (
-    ("README.md", "README.es.md"),
-    ("CHANGELOG.md", "CHANGELOG.es.md"),
-    ("CONTRIBUTING.md", "CONTRIBUTING.es.md"),
-    ("SECURITY.md", "SECURITY.es.md"),
-    ("ACKNOWLEDGEMENTS.md", "ACKNOWLEDGEMENTS.es.md"),
-    ("CODE_OF_CONDUCT.md", "CODE_OF_CONDUCT.es.md"),
-    ("MIGRATION-TO-2.0.md", "MIGRATION-TO-2.0.es.md"),
-    ("docs/architecture.md", "docs/architecture.es.md"),
-    ("docs/brand.md", "docs/brand.es.md"),
-    ("docs/configuration.md", "docs/configuration.es.md"),
-    ("docs/deployment.md", "docs/deployment.es.md"),
-    ("docs/development.md", "docs/development.es.md"),
-    ("docs/mcp-clients.md", "docs/mcp-clients.es.md"),
-    ("docs/operations.md", "docs/operations.es.md"),
-    ("docs/legal/README.md", "docs/legal/README.es.md"),
-    ("docs/release/cutover.md", "docs/release/cutover.es.md"),
-    ("docs/release/rollback.md", "docs/release/rollback.es.md"),
-    ("deploy/quality/README.md", "deploy/quality/README.es.md"),
+    ("README.en.md", "README.md"),
+    ("CHANGELOG.en.md", "CHANGELOG.md"),
+    ("CONTRIBUTING.en.md", "CONTRIBUTING.md"),
+    ("SECURITY.en.md", "SECURITY.md"),
+    ("ACKNOWLEDGEMENTS.en.md", "ACKNOWLEDGEMENTS.md"),
+    ("CODE_OF_CONDUCT.en.md", "CODE_OF_CONDUCT.md"),
+    ("MIGRATION-TO-2.0.en.md", "MIGRATION-TO-2.0.md"),
+    ("docs/architecture.en.md", "docs/architecture.md"),
+    ("docs/brand.en.md", "docs/brand.md"),
+    ("docs/configuration.en.md", "docs/configuration.md"),
+    ("docs/deployment.en.md", "docs/deployment.md"),
+    ("docs/development.en.md", "docs/development.md"),
+    ("docs/mcp-clients.en.md", "docs/mcp-clients.md"),
+    ("docs/operations.en.md", "docs/operations.md"),
+    ("docs/legal/README.en.md", "docs/legal/README.md"),
+    ("docs/release/cutover.en.md", "docs/release/cutover.md"),
+    ("docs/release/rollback.en.md", "docs/release/rollback.md"),
+    ("deploy/quality/README.en.md", "deploy/quality/README.md"),
 )
 
 
@@ -93,8 +93,8 @@ class DocumentationTests(unittest.TestCase):
 
     def test_readmes_are_product_led_and_show_release_status(self):
         expectations = {
-            "README.md": ("## Why SourceRudder", "## Try it locally", "first public release"),
-            "README.es.md": ("## Por qué SourceRudder", "## Pruébalo localmente", "primer release público"),
+            "README.en.md": ("## Why SourceRudder", "## Try it locally", "first public release"),
+            "README.md": ("## Por qué SourceRudder", "## Pruébalo localmente", "primer release público"),
         }
         for relative, headings in expectations.items():
             with self.subTest(document=relative):
@@ -129,7 +129,7 @@ class DocumentationTests(unittest.TestCase):
                 spanish = ROOT / spanish_path
                 self.assertTrue(english.is_file(), f"missing {english_path}")
                 self.assertTrue(spanish.is_file(), f"missing {spanish_path}")
-                language_links = f"[English]({english.name}) | [Español]({spanish.name})"
+                language_links = f"[Español]({spanish.name}) | [English]({english.name})"
                 self.assertIn(language_links, english.read_text(encoding="utf-8"))
                 self.assertIn(language_links, spanish.read_text(encoding="utf-8"))
 

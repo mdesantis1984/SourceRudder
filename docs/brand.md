@@ -1,33 +1,39 @@
-[English](brand.md) | [Español](brand.es.md)
+[Español](brand.md) | [English](brand.en.md)
 
-# SourceRudder visual system
+# Sistema visual de SourceRudder
 
-SourceRudder uses an indigo system seeded by `#6366F1`. The detailed README hero and channel-specific campaign cards are separate assets so each public surface keeps the right crop, copy, and safe area.
+SourceRudder usa un sistema índigo basado en `#6366F1`. El hero detallado del README y las piezas específicas de campaña son assets separados para que cada superficie pública conserve el recorte, el texto y el área segura adecuados.
 
-## Core assets
+## Assets principales
 
-| Asset | Use |
+| Asset | Uso |
 |---|---|
-| `assets/brand/sourcerudder-hero-master.png` | Maintainer-approved source artwork. Keep unchanged. |
-| `assets/brand/campaign/sourcerudder-hero-indigo.png` | Detailed 1774x887 README hero with palette-only recoloring. |
-| `assets/sourcerudder-social-preview.png` | Approved 1280x640 GitHub Social Preview upload. |
-| `assets/brand/campaign/sourcerudder-{github,linkedin,youtube}-*.png` | Channel-specific Spanish campaign cards. |
-| `assets/brand/campaign/sourcerudder-linkedin-carrusel-*.png` | Six-slide LinkedIn carousel. |
-| `assets/brand/campaign/sourcerudder-icono-master.png` | Square and circular-safe campaign icon. |
-| `assets/brand/campaign/sourcerudder-logo-horizontal.png` | Transparent campaign lockup. |
-| `assets/brand/sourcerudder-{mark,lockup}.svg` | Editable indigo vector masters. |
-| `assets/brand/gentle-ai-banner.webp` | Maintainer-approved official Gentleman Programming recognition visual. |
+| `assets/brand/sourcerudder-hero-master.png` | Arte fuente aprobado por el mantenedor. Debe conservarse sin cambios. |
+| `assets/brand/campaign/sourcerudder-hero-indigo.png` | Hero detallado de 1774x887 para el README, con cambio exclusivo de paleta. |
+| `assets/sourcerudder-social-preview.png` | Imagen aprobada de 1280x640 para GitHub Social Preview. |
+| `assets/brand/campaign/sourcerudder-{github,linkedin,youtube}-*.png` | Piezas de campaña en español específicas para cada canal. |
+| `assets/brand/campaign/sourcerudder-linkedin-carrusel-*.png` | Carrusel de LinkedIn de seis láminas. |
+| `assets/brand/campaign/sourcerudder-icono-master.png` | Ícono de campaña seguro para uso cuadrado y circular. |
+| `assets/brand/campaign/sourcerudder-logo-horizontal.png` | Lockup de campaña con fondo transparente. |
+| `assets/brand/sourcerudder-{mark,lockup}.svg` | Masters vectoriales editables en índigo. |
+| `assets/brand/gentle-ai-banner.webp` | Visual oficial de Gentleman Programming aprobado por el mantenedor para el reconocimiento. |
 
-## Rebuild
+## Reconstrucción
 
-Run `scripts/export-brand-assets.sh` to rebuild and atomically publish the raster matrix. It requires ImageMagick, Python 3 with Pillow, and Noto Sans Regular/Bold. The exporter runs `scripts/build-campaign-assets.py` inside its staging directory before swapping the completed asset tree into place.
+Ejecuta `scripts/export-brand-assets.sh` para reconstruir y publicar atómicamente la matriz raster. Requiere ImageMagick, Python 3 con Pillow y Noto Sans Regular/Bold. El exportador ejecuta `scripts/build-campaign-assets.py` dentro del directorio temporal antes de reemplazar el árbol de assets completo.
 
-`assets/brand/manifest.json` records the full inventory, limits, generator, source issue, and third-party provenance. `assets/brand/campaign/manifest.json` records the exact campaign copy and SHA-256 for every deliverable.
+`assets/brand/manifest.json` registra el inventario completo, los límites, el generador, el issue de origen y la procedencia de terceros. `assets/brand/campaign/manifest.json` registra el texto exacto y el SHA-256 de cada pieza de campaña.
 
-## Provenance and boundaries
+## Procedencia y límites
 
-The campaign generator reads only `sourcerudder-hero-master.png`; rejected standalone key-art drafts are not project inputs. Keep product counts and wording tied to tested contracts. Do not add provider marks, endorsements, partnership claims, or fabricated metrics.
+El generador de campaña solo lee `sourcerudder-hero-master.png`; los borradores independientes rechazados no son entradas del proyecto. Mantén las cantidades y los textos del producto ligados a contratos probados. No agregues marcas de proveedores, respaldos, afirmaciones de asociación ni métricas inventadas.
 
-`gentle-ai-banner.webp` is an exact copy of the [official Gentleman Programming asset](https://gentlemanprogramming.com/branding/gentle-ai-banner.webp), supplied and approved by the maintainer for this acknowledgement. Only resize or crop it; do not recolor, redraw, retouch, restyle, or overlay text. The surrounding acknowledgement states the non-affiliation boundary.
+`gentle-ai-banner.webp` es una copia exacta del [asset oficial de Gentleman Programming](https://gentlemanprogramming.com/branding/gentle-ai-banner.webp), suministrada y aprobada por el mantenedor para este reconocimiento. Solo puede redimensionarse o recortarse; no debe recolorearse, redibujarse, retocarse, restilizarse ni recibir texto superpuesto. El reconocimiento circundante establece el límite de no afiliación.
 
-GitHub Social Preview is repository metadata. After approving the tracked image, upload it separately in repository settings and verify the public Open Graph result.
+GitHub Social Preview es metadata del repositorio. Después de aprobar la imagen versionada, cárgala por separado en la configuración y verifica el resultado Open Graph público.
+
+## Reconocimiento a la comunidad
+
+[![Banner oficial de Gentle-AI](assets/brand/gentle-ai-banner.webp)](../ACKNOWLEDGEMENTS.md#reconocimiento-a-la-comunidad)
+
+SourceRudder reconoce la enseñanza y la comunidad de [Gentleman Programming](https://gentlemanprogramming.com/#install). Los reconocimientos enlazados incluyen su GitHub oficial y el perfil de LinkedIn de Alan Buscaglia sin implicar respaldo ni afiliación.

@@ -1,200 +1,126 @@
 <p align="center">
-  <img src="docs/assets/brand/campaign/sourcerudder-hero-indigo.png" width="100%" alt="SourceRudder - Steer every search. See every source.">
+  <img src="docs/assets/brand/campaign/sourcerudder-hero-indigo.png" width="100%" alt="SourceRudder - Dirige cada búsqueda. Ve cada fuente.">
 </p>
 
-<p align="center"><strong>Give AI agents evidence they can inspect, not another opaque answer.</strong></p>
+# SourceRudder
 
-[English](README.md) | [Español](README.es.md)
+> **Ofrece a tus agentes de IA evidencia que puedan inspeccionar, no otra respuesta opaca.**
+
+Un gateway de investigación autoalojado y nativo de MCP que reúne búsqueda,
+recuperación segura, síntesis local, caché, historial y conocimiento curado por
+el operador detrás de una interfaz estable.
+
+[Documentación](docs/mcp-clients.md) · [Instalación](#úsalo-desde-un-agente) · [Arquitectura](docs/architecture.md) · [Español](README.md) | [English](README.en.md)
 
 <p align="center">
   <a href="https://github.com/mdesantis1984/SourceRudder/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mdesantis1984/SourceRudder/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <img alt="Go 1.27.4" src="https://img.shields.io/badge/Go-1.27.4-00ADD8?logo=go&amp;logoColor=white">
-  <img alt="30 MCP tools" src="https://img.shields.io/badge/MCP_tools-30-2563EB">
-  <img alt="17 search tools" src="https://img.shields.io/badge/search_tools-17-0F766E">
-  <a href="https://github.com/mdesantis1984/SourceRudder/releases/tag/v3.0.0"><img alt="Release 3.0.0" src="https://img.shields.io/badge/release-v3.0.0-7C3AED"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-334155"></a>
+  <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-334155"></a>
+  <img alt="Docker Compose" src="https://img.shields.io/badge/docker--compose-2496ED?logo=docker&logoColor=white">
 </p>
-
 <p align="center">
-  <a href="#try-it-locally">Run it locally</a> ·
-  <a href="#research-surface">Explore 30 tools</a> ·
-  <a href="#how-it-works">See the architecture</a> ·
-  <a href="docs/mcp-clients.md">Connect an MCP client</a> ·
-  <a href="https://github.com/mdesantis1984/SourceRudder/releases">Releases</a>
+  <a href="https://github.com/mdesantis1984/SourceRudder/releases/tag/v3.0.0"><img alt="Release 3.0.0" src="https://img.shields.io/badge/release-v3.0.0-455a64"></a>
+  <img alt="Go 1.27.4" src="https://img.shields.io/badge/Go-1.27.4-455a64?logo=go&logoColor=white">
+</p>
+<p align="center">
+  <img alt="30 herramientas MCP" src="https://img.shields.io/badge/herramientas_MCP-30-6a1b9a">
+  <img alt="17 herramientas de búsqueda" src="https://img.shields.io/badge/búsquedas-17-6a1b9a">
 </p>
 
-SourceRudder is a self-hosted, MCP-native research gateway for developers who
-want broad source access without giving one answer provider control of the
-entire research path. It brings search, safe retrieval, local synthesis,
-caching, history, and operator-curated knowledge behind one stable interface.
+Creado para desarrolladores que usan agentes de programación con MCP, copilotos
+técnicos y automatización interna de investigación.
 
-> **SourceRudder 2.0.0:** the first public release delivers the renamed product,
-> stable MCP contracts, hardened deployment assets, and a verifiable supply
-> chain. No adoption, customer, or fully-private-network claim is made.
+## Problema y diferenciador
 
-## Why SourceRudder
+Un único proveedor de respuestas delante de un agente controla todo el recorrido
+de investigación: qué se busca, qué se recupera y qué evidencia llega a verse.
+SourceRudder mantiene ese recorrido autoalojado e inspeccionable, para cualquier
+flujo donde **el camino hasta la evidencia importe tanto como la respuesta**.
 
-| What your agent needs | What SourceRudder provides |
+- **Evidencia, no veredictos.** Cada herramienta devuelve arrays estables,
+  metadata de fuentes, strategy IDs, warnings, errores, estado de caché y
+  resultados parciales explícitos, para que el agente decida si continúa,
+  reintenta, degrada o se detiene ([superficie de investigación](docs/research-surface.md)).
+- **Routing gobernable.** Routing autoalojado, HTTP autenticado, `stdio` local,
+  recuperación acotada con controles SSRF, métricas observables y un corpus
+  local inmutable opcional ([arquitectura](docs/architecture.md)).
+- **Sin promesas de caja negra.** Las búsquedas externas contactan a los
+  proveedores configurados; con el `WEB_PROVIDERS` por defecto, `search_web`
+  también consulta los servicios de terceros Keenable y Exa. La síntesis local
+  es determinista, no una llamada oculta a otro LLM
+  ([límites](docs/research-surface.md#control-sin-promesas-de-caja-negra)).
+
+### Por qué SourceRudder
+
+| Lo que necesita tu agente | Lo que aporta SourceRudder |
 |---|---|
-| More than one generic search box | Purpose-built tools for code, packages, official docs, academia, communities, media, news, images, and the web. |
-| Evidence it can reason about | Stable result arrays, source metadata, strategy IDs, warnings, errors, cache state, and explicit partial outcomes. |
-| A research layer you can govern | Self-hosted routing, authenticated HTTP, local `stdio`, bounded fetch behavior, observable metrics, and an optional immutable local corpus. |
+| Más que una caja de búsqueda genérica | Herramientas específicas para código, paquetes, documentación oficial, academia, comunidades, medios, noticias, imágenes y web. |
+| Evidencia que pueda procesar | Arrays estables, metadata de fuentes, strategy IDs, warnings, errores, estado de caché y resultados parciales explícitos. |
+| Una capa de investigación gobernable | Routing autoalojado, HTTP autenticado, `stdio` local, recuperación acotada, métricas observables y un corpus local inmutable opcional. |
 
-Use it for coding agents, technical copilots, internal research automation, or
-any workflow where the **route to the evidence matters as much as the answer**.
+## Estado
 
-## Try it locally
+El último tag publicado es `v3.0.0`. Cada estado se mantiene separado a propósito.
 
-Requirements: Go 1.27.4+, Docker, and Docker Compose v2.
+**Implementado** (código en esta rama):
+
+- 30 herramientas MCP sobre `stdio` y HTTP autenticado: 17 herramientas de
+  búsqueda específicas por fuente, fetch y extracción acotados, síntesis
+  determinista y utilidades con estado ([superficie de investigación](docs/research-surface.md)).
+- Fan-out de `search_web`: la query va en paralelo a SearXNG, Keenable y Exa y
+  las respuestas se combinan, intercaladas y deduplicadas por URL canónica. La
+  lista de proveedores es `WEB_PROVIDERS` / `-web-providers` (por defecto
+  `searxng,keenable,exa`); no se lee ninguna API key. Un proveedor caído o con
+  rate limit se saltea durante un cool-down y nunca hace fallar la llamada.
+  Solo `search_web` hace fan-out; `search_doc_oficial` y el resto de las
+  herramientas conservan su único backend ([configuración](docs/configuration.md)).
+- Sets de resultados en el servidor con paginación por cursor y formatos de
+  texto compactos para ahorrar tokens ([paginación](docs/research-surface.md#paginación-y-ahorro-de-tokens)).
+- Corpus local inmutable opcional, métricas Prometheus y artefactos de
+  despliegue para Docker Compose, Kubernetes y systemd ([despliegue](docs/deployment.md)).
+
+**Verificado** (observado, con la evidencia en los documentos enlazados):
+
+- 30 herramientas registradas y el recurso guía sobre `stdio` y HTTP
+  autenticado, con strategy IDs estables ([superficie de investigación](docs/research-surface.md#disponible-hoy),
+  [clientes MCP](docs/mcp-clients.md)).
+- Medición antes/después del costo y la calidad de las respuestas de búsqueda
+  sobre un corpus fijo ([medición](docs/quality/search-result-quality-measurement.md)).
+
+**Publicado:**
+
+- Release de GitHub `v3.0.0` con archivos públicos e imagen GHCR, con
+  checksums, SBOM, procedencia y attestations. SourceRudder 2.0.0 fue el
+  primer release público bajo este nombre ([changelog](CHANGELOG.md)).
+
+**Planificado o sin publicar:**
+
+- El fan-out de `search_web` descrito arriba está mergeado en `develop` y
+  todavía no forma parte de ningún release publicado; `v3.0.0` consulta solo
+  SearXNG.
+
+## Prueba rápida
+
+Requisitos: Go 1.27.4+, Docker y Docker Compose v2.
+
+### Pruébalo localmente
 
 ```bash
 git clone https://github.com/mdesantis1984/SourceRudder.git
 cd SourceRudder
 cp .env.example .env
-# Set independent SOURCERUDDER_AUTH_KEY and SEARXNG_SECRET values in .env.
+# Configura valores independientes para SOURCERUDDER_AUTH_KEY y SEARXNG_SECRET.
 docker compose up --build -d
 curl -fsS http://127.0.0.1:8080/healthz
 docker compose logs -f sourcerudder
 ```
 
-Compose runs the `sourcerudder` service and binds the HTTP port to
-`127.0.0.1:${SOURCERUDDER_PORT:-8080}`. Stop it with `docker compose down`.
+Señal de éxito: `/healthz` responde, Compose muestra el servicio `sourcerudder`
+en `127.0.0.1:${SOURCERUDDER_PORT:-8080}` y un `tools/list` de MCP a través de
+[un cliente MCP](docs/mcp-clients.md) devuelve 30 herramientas. Para
+detenerlo: `docker compose down`. Para compilar, probar o ejecutar sin Compose,
+consulta la [guía de desarrollo](docs/development.md).
 
-### Connect a local MCP client
-
-```json
-{
-  "mcpServers": {
-    "sourcerudder": {
-      "command": "/absolute/path/to/sourcerudder",
-      "args": ["-transport", "stdio"]
-    }
-  }
-}
-```
-
-See [MCP clients](docs/mcp-clients.md) for authenticated HTTP and tested client
-configuration patterns.
-
-### Build and test
-
-```bash
-go build -o bin/sourcerudder ./cmd/sourcerudder
-go test ./...
-go test -race ./...
-go vet ./...
-```
-
-### Run without Compose
-
-```bash
-./bin/sourcerudder -transport stdio -searxng-url http://localhost:8888
-
-SOURCERUDDER_AUTH_KEY='<local-secret>' \
-SEARXNG_URL='http://localhost:8888' \
-./bin/sourcerudder -transport http -http-addr :8080
-```
-
-| Endpoint | Access | Purpose |
-|---|---|---|
-| `GET /healthz` | Public | Minimal liveness response. |
-| `POST /mcp` | Bearer token | MCP JSON-RPC boundary. |
-| `GET /metrics` | Bearer token | Prometheus metrics. |
-
-## How it works
-
-```mermaid
-flowchart LR
-    A[AI agent] -->|MCP| R[SourceRudder]
-    R --> P[Intent and source routing]
-    P --> S[Specialized search]
-    P --> F[Safe fetch and extraction]
-    P --> L[Read-only local index]
-    S --> E[Structured evidence]
-    F --> E
-    L --> E
-    E --> A
-```
-
-The gateway does not hide provider behavior behind a polished answer. Every
-tool returns enough source and outcome information for a downstream agent to
-decide whether to continue, retry, degrade, or stop.
-
-## Research surface
-
-The MCP resource `agent-guide://sourcerudder/wire-contract` documents the stable
-wire contract through `resources/list` and `resources/read`. Search responses
-keep JSON arrays for `results`, `sourcesUsed`, `warnings`, and `errors`;
-`results` is never `null`.
-
-| Group | Tool names |
-|---|---|
-| Search | `search_web`, `search_news`, `search_doc_oficial`, `search_local_index`, `search_github`, `search_github_pr`, `search_github_issue`, `search_stackoverflow`, `search_npm`, `search_nuget`, `search_pypi`, `search_docker_hub`, `search_academic`, `search_reddit`, `search_youtube`, `search_images`, `search_tech_news` |
-| Fetch and validate | `fetch_url`, `fetch_and_extract`, `fetch_youtube_transcript`, `extract_structured`, `validate_url`, `check_link_status` |
-| Synthesis | `summarize_results`, `deep_research`, `compare_sources` |
-| Stateful utilities | `get_cached`, `invalidate_cache`, `get_search_history`, `get_current_date` |
-
-### Available today
-
-| Surface | Verified state |
-|---|---|
-| MCP server | 30 registered tools over `stdio` and authenticated HTTP. |
-| Search | 17 source-specific tools with caller-chosen page size and cursor paging. |
-| Retrieval | URL validation, redirect/DNS checks, extraction, retries, and explicit blocked/failure outcomes. |
-| Local research | Immutable operator-curated JSON corpus with no crawling or network fallback. |
-| Operations | Prometheus metrics, health endpoint, Docker Compose, Kubernetes, and systemd assets. |
-| Distribution | Public 3.0.0 archives and GHCR image with checksums, SBOM, provenance, and attestations. |
-
-Connectors include SearXNG, GitHub, Stack Overflow, npm, NuGet, PyPI, Docker
-Hub, and the official-documentation registry. Relevant strategy IDs remain
-stable across tools, including `official_doc_registry_search`,
-`official_doc_web_fallback`, `local_index_lexical`, and
-`local_index_unavailable`.
-
-### Paging and token savings
-
-Every search keeps its full result set server-side and returns one page plus
-`resultSetId`, `total` and, while results remain, an opaque `nextCursor`. Pass
-it back as `cursor` to read the next page without a new upstream request (a
-cursor only works with the tool that issued it). Choose `format=compact` with
-`detail=titles`, `snippets` or `full` to get one `title | url | snippet` line
-per result instead of JSON; `structuredContent` always carries the full response.
-Failed calls return `isError: true` with a readable message.
-
-```json
-{"name": "search_web", "arguments": {"query": "golang context cancellation", "maxResults": 20, "format": "compact", "detail": "titles"}}
-{"name": "search_web", "arguments": {"query": "golang context cancellation", "cursor": "<nextCursor>", "format": "compact"}}
-```
-
-See [Configuration](docs/configuration.md#result-sets-and-paging) and the
-[before/after measurement](docs/quality/search-result-quality-measurement.md).
-
-## Control without black-box claims
-
-- External searches still contact the providers you configure; self-hosted does
-  not mean every request remains inside your network.
-- Local synthesis is deterministic grouping, comparison, and summarization, not
-  an undisclosed LLM call.
-- The local index reads one validated corpus and never crawls your filesystem.
-- URL retrieval validates redirect hops and resolved targets to reduce SSRF
-  exposure while preserving explicit blocked and degraded states.
-
-## Configuration and security
-
-| Variable | Purpose |
-|---|---|
-| `SOURCERUDDER_AUTH_KEY` | Required secret for HTTP MCP and metrics authentication. |
-| `SOURCERUDDER_PORT` | Compose host port; defaults to `8080`. |
-| `SEARXNG_URL` | SearXNG endpoint; defaults to `http://localhost:8888`. |
-| `WEB_PROVIDERS` | `search_web` providers, comma-separated; defaults to `searxng,keenable,exa` and each entry can be removed. `keenable` and `exa` are keyless hosted services queried concurrently with SearXNG: when enabled, every `search_web` query is sent to those third-party services. No API key is read for them. |
-| `LOCAL_INDEX_PATH` | Optional read-only local-index corpus. |
-| `FETCH_USER_AGENT`, `FETCH_TIMEOUT_MS`, `FETCH_MAX_REDIRECTS`, `FETCH_MAX_ATTEMPTS` | Fetcher controls. |
-
-Keep secrets out of Git and command-line flags. Do not expose HTTP directly to
-the Internet; use a private network or a TLS reverse proxy with request and
-access controls. See [Security](SECURITY.md).
-
-## Local QA environment
+## Entorno QA local
 
 ```bash
 export QA_AUTH_KEY="$(openssl rand -hex 32)"
@@ -204,42 +130,135 @@ make qa-smoke
 make qa-down
 ```
 
-The isolated QA stack publishes only to loopback and remains separate from the
-quickstart Compose project. The optional `.env.qa` file is dev-only; never place
-production credentials in it.
+El stack QA aislado publica sólo en loopback y permanece separado del proyecto
+Compose de inicio rápido. El archivo opcional `.env.qa` es exclusivo de
+desarrollo (solo-dev); nunca incluyas credenciales de producción.
 
-## Choose your path
+## Flujo de arquitectura
 
-- **Evaluate it:** run the [local quickstart](#try-it-locally) and make one
-  source-backed query.
-- **Connect it:** use the [MCP client guide](docs/mcp-clients.md) for `stdio` or
-  authenticated HTTP.
-- **Operate it:** start with [deployment](docs/deployment.md),
-  [configuration](docs/configuration.md), and [operations](docs/operations.md).
-- **Extend it:** read [Contributing](CONTRIBUTING.md) and propose a connector or
-  contract improvement through an approved issue.
+### Recorrido de una solicitud
 
-## Community recognition
+Un cliente MCP llama a una de las 30 herramientas; el routing elige el conector.
+Solo `search_web` hace fan-out: SearXNG, Keenable y Exa reciben la query en
+paralelo y la evidencia combinada y deduplicada vuelve con warnings por
+proveedor. Un proveedor caído o con rate limit se saltea durante un cool-down y
+nunca hace fallar la llamada. El texto de la query llega a esos servicios de
+terceros salvo que el operador configure `WEB_PROVIDERS=searxng`. Detalle
+completo: [arquitectura](docs/architecture.md).
 
-[![Official Gentle-AI banner](docs/assets/brand/gentle-ai-banner.webp)](ACKNOWLEDGEMENTS.md#community-recognition)
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "ui-sans-serif, system-ui, sans-serif", "lineColor": "#6e7781", "textColor": "#1f2328", "edgeLabelBackground": "#ffffff"}}}%%
+flowchart LR
+    agent(["Agente de IA"]) -->|"MCP stdio / HTTP"| server["SourceRudder"]
+    server --> route["Intención y routing de fuentes"]
+    route -->|"search_web, paralelo"| sx["SearXNG"]
+    route -->|"search_web, paralelo"| kn["Keenable"]
+    route -->|"search_web, paralelo"| exa["Exa"]
+    route --> direct["Proveedores directos"]
+    route --> fetch["Fetch y extracción seguros"]
+    route --> local[("Índice local")]
+    sx --> ev["Evidencia estructurada"]
+    kn -.->|"cool-down si falla"| ev
+    exa -.->|"cool-down si falla"| ev
+    direct --> ev
+    fetch --> ev
+    local --> ev
+    ev --> agent
 
-SourceRudder recognizes the teaching and community behind [Gentleman Programming](https://gentlemanprogramming.com/#install). The linked acknowledgements include its official GitHub and Alan Buscaglia's LinkedIn profile without implying endorsement or affiliation.
+    subgraph fan ["fan-out de search_web"]
+        sx
+        kn
+        exa
+    end
 
-## Documentation
+    classDef actor fill:#d0d7de,stroke:#57606a,color:#1f2328
+    classDef client fill:#9ec5fe,stroke:#2f6fcb,color:#0b1f3a
+    classDef service fill:#cbb8f5,stroke:#6f42c1,color:#24103f
+    classDef provider fill:#ffd88a,stroke:#b7791f,color:#3a2600
+    classDef data fill:#8fd6c4,stroke:#1a7f64,color:#06261f
+    class agent actor
+    class server client
+    class route,fetch service
+    class sx,kn,exa,direct provider
+    class local,ev data
+```
 
-[Migration to 2.0](MIGRATION-TO-2.0.md) · [Changelog](CHANGELOG.md) ·
-[Architecture](docs/architecture.md) · [Development](docs/development.md) ·
-[Deployment](docs/deployment.md) · [Configuration](docs/configuration.md) ·
-[Operations](docs/operations.md) · [MCP clients](docs/mcp-clients.md) ·
-[Brand assets](docs/brand.md) · [Security](SECURITY.md) · [Acknowledgements](ACKNOWLEDGEMENTS.md)
+## Úsalo desde un agente
 
-## License and release status
+El repositorio incluye una skill portable, [`skill/sourcerudder`](skill/sourcerudder/SKILL.md),
+que enseña a un agente de programación con IA a desplegar, conectar, verificar y
+actualizar SourceRudder. Instálala una vez enlazándola en la carpeta de skills
+de tu agente, desde la raíz del repositorio:
 
-SourceRudder releases and the historical IA_Buscar line are distributed under the
-[MIT License](LICENSE). MIT permits commercial and non-commercial use,
-modification, redistribution, sublicensing, and sale subject to preserving its
-copyright and permission notice.
+```bash
+mkdir -p ~/.claude/skills && ln -s "$PWD/skill/sourcerudder" ~/.claude/skills/sourcerudder   # Claude Code
+mkdir -p ~/.codex/skills  && ln -s "$PWD/skill/sourcerudder" ~/.codex/skills/sourcerudder    # Codex CLI
+mkdir -p ~/.agents/skills && ln -s "$PWD/skill/sourcerudder" ~/.agents/skills/sourcerudder   # herramientas que leen ~/.agents/skills
+```
+
+Para cualquier otro agente, copia `skill/sourcerudder/SKILL.md` y la carpeta
+`skill/sourcerudder/references/` al lugar donde ese agente carga skills o
+instrucciones.
+
+Luego dale al agente este único prompt:
+
+```text
+Use the sourcerudder skill to deploy SourceRudder for me. First ask me on which
+machine to deploy and whether to use Docker Compose or systemd. Then, in this
+order: check the prerequisites on that machine and tell me what is missing;
+create the secrets the service needs without printing any value, in a file only
+I can read; start the service and verify it (the health endpoint, an MCP
+initialize, tools/list with 30 tools, and one search_web call); connect my MCP
+client as the skill describes; and finish with a report of each check and its
+result, including what you could not verify. Never print or commit a key or
+token. Do not change anything outside the repository clone, the deployment
+folder, and the skills folder of the agent you run in. Stop and ask me before
+exposing a port beyond loopback.
+```
+
+## Capacidades y límites
+
+| Capacidad | Evidencia | Límite |
+|---|---|---|
+| 30 herramientas MCP sobre `stdio` y HTTP autenticado | [Clientes MCP](docs/mcp-clients.md) | Expón HTTP solo mediante una red privada o un reverse proxy TLS ([Seguridad](SECURITY.md)). |
+| 17 herramientas de búsqueda con sets de resultados en el servidor y paginación por cursor | [Superficie de investigación](docs/research-surface.md) | Un cursor solo sirve con la herramienta que lo emitió; los sets son por proceso, en memoria, con TTL de 15 minutos. |
+| Fan-out de `search_web` a SearXNG, Keenable y Exa (`WEB_PROVIDERS`, por defecto `searxng,keenable,exa`; no se lee ninguna API key) | [Configuración](docs/configuration.md) | El texto de la query va a esos servicios de terceros salvo que el operador configure `WEB_PROVIDERS=searxng`. Un proveedor caído se saltea durante un cool-down. Mergeado en `develop`, sin publicar. |
+| Recuperación acotada con controles SSRF en redirects y destinos resueltos | [Arquitectura](docs/architecture.md#límites-de-contrato-y-seguridad) | Solo URLs públicas; estados explícitos de bloqueo y degradación en lugar de reintentos silenciosos. |
+| Índice local opcional de solo lectura | [Configuración](docs/configuration.md#backends-e-índice-local) | Un único corpus JSON validado; sin crawling ni fallback web. |
+| Síntesis local determinista | [Superficie de investigación](docs/research-surface.md) | Solo agrupa, compara y resume; sin llamadas ocultas a otro LLM. |
+| Métricas Prometheus, health endpoint y artefactos para Compose, Kubernetes y systemd | [Despliegue](docs/deployment.md), [Operaciones](docs/operations.md) | Los puertos publicados se atan a loopback; un proceso sano no demuestra que cada proveedor esté sano. |
+
+## Explora el repositorio
+
+Evalúalo con la [prueba rápida](#prueba-rápida), conéctalo con la
+[guía de clientes MCP](docs/mcp-clients.md), opéralo empezando por el
+[despliegue](docs/deployment.md) y extiéndelo mediante
+[Contribuir](CONTRIBUTING.md) con un issue aprobado.
+
+| Ruta | Qué hay |
+|---|---|
+| [`cmd/`](cmd/sourcerudder/) | Punto de entrada del binario: flags, transportes y wiring de servicios |
+| [`internal/`](internal/) | Conectores (incluido el fan-out de `search_web`), servidor MCP, fetch, caché y planificación de búsqueda |
+| [`pkg/`](pkg/types/) | Tipos Go públicos de solicitud y respuesta |
+| [`skill/`](skill/sourcerudder/SKILL.md) | Skill portable para que un agente despliegue, conecte, verifique y actualice SourceRudder |
+| [`docs/`](docs/architecture.md) | [Arquitectura](docs/architecture.md), [superficie de investigación](docs/research-surface.md), [configuración](docs/configuration.md), [despliegue](docs/deployment.md), [operaciones](docs/operations.md), [clientes MCP](docs/mcp-clients.md), [desarrollo](docs/development.md), [marca y reconocimiento a la comunidad](docs/brand.md), [calidad](docs/quality/search-result-quality-measurement.md), [legal](docs/legal/README.md) |
+| [`deploy/`](deploy/) | Stack de calidad en Compose, Kubernetes, systemd y assets de transcripciones de YouTube |
+| [`configs/`](configs/) | Configuración de ejemplo y corpus de ejemplo del índice local |
+| [`scripts/`](scripts/) · [`tests/`](tests/) | Baseline de calidad, release gate, exportador de marca y checks de QA |
+| [`MIGRATION-TO-2.0.md`](MIGRATION-TO-2.0.md) | Migración desde la línea histórica IA_Buscar |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Flujo de desarrollo y tests |
+| [`SECURITY.md`](SECURITY.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md) | Políticas, historial y reconocimientos |
+
+## Licencia y release
+
+SourceRudder y la línea histórica IA_Buscar se distribuyen bajo la
+[Licencia MIT](LICENSE) (copyright 2026 ThisCloud Services). MIT permite uso
+comercial y no comercial, modificación, redistribución, sublicenciamiento y
+venta, con la condición de conservar el aviso de copyright y el aviso de
+permiso. El repositorio es público; `v3.0.0` es el último release de GitHub
+publicado, y el fan-out de `search_web` en `develop` todavía no forma parte de
+ningún release.
 
 ---
 
-<p align="center"><strong>Steer every search. See every source.</strong></p>
+<p align="center"><strong>Dirige cada búsqueda. Ve cada fuente.</strong></p>

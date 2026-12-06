@@ -1,30 +1,31 @@
-# SourceRudder Release Rollback
+# Reversión de Releases de SourceRudder
 
-[English](rollback.md) | [Español](rollback.es.md)
+[Español](rollback.md) | [English](rollback.en.md)
 
-This runbook applies to SourceRudder releases after repository and release
-gates have completed.
+Este procedimiento aplica a releases de SourceRudder después de completar
+los gates del repositorio y del release.
 
-## Invariants
+## Invariantes
 
-- Roll back to a reviewed commit and an immutable image digest, never a mutable
-  tag such as `latest` or a version tag alone.
-- Keep the previous binary, image digest, configuration, and secret names until
-  the replacement is healthy.
-- Do not delete volumes, caches, or rollback artifacts during incident response.
-- A Kubernetes rollback is only an operational bridge; reconcile Git afterward.
+- Revierta a un commit revisado y a un digest de imagen inmutable, nunca a una
+  etiqueta mutable como `latest` o una etiqueta de versión sin digest.
+- Conserve el binario, digest, configuración y nombres de secretos anteriores
+  hasta comprobar que el reemplazo está saludable.
+- No elimine volúmenes, cachés ni artefactos de reversión durante un incidente.
+- Una reversión de Kubernetes es sólo un puente operativo; luego debe reconciliar
+  Git.
 
-## Preconditions
+## Precondiciones
 
-1. Identify the previous good commit, release tag, and image digest.
-2. Verify the image reference has the form
+1. Identifique el commit, tag de release y digest de imagen buenos anteriores.
+2. Verifique que la referencia tenga el formato
    `ghcr.io/mdesantis1984/sourcerudder:<version>@sha256:<digest>`.
-3. Run the normal build, vet, test, race, deployment-contract, and Compose
-   validation checks on the rollback commit.
-4. Confirm the active `SOURCERUDDER_AUTH_KEY` and deployment secrets
-   remain available. Never copy secrets into Git or incident notes.
+3. Ejecute build, vet, tests, race, contratos de despliegue y validación Compose
+   sobre el commit de reversión.
+4. Confirme que `SOURCERUDDER_AUTH_KEY` y los secretos del despliegue sigan
+   disponibles. Nunca copie secretos a Git ni a las notas del incidente.
 
-## Kubernetes Incident Bridge
+## Puente de Incidente en Kubernetes
 
 ```bash
 kubectl rollout history deployment/sourcerudder -n sourcerudder
@@ -34,54 +35,54 @@ kubectl get deployment/sourcerudder -n sourcerudder \
   -o jsonpath='{.spec.template.spec.containers[0].image}'
 ```
 
-Confirm `/healthz`, authenticated `/mcp`, and authenticated `/metrics` before
-ending the incident bridge. Then revert or restore the corresponding Git change
-so the declared manifest matches the running workload.
+Compruebe `/healthz`, `/mcp` autenticado y `/metrics` autenticado antes de cerrar
+el puente. Luego revierta o restaure el cambio Git correspondiente para que el
+manifest declarado coincida con el workload activo.
 
-## systemd Rollback
+## Reversión de systemd
 
 ```bash
 sudo systemctl stop sourcerudder
 sudo install -d -o root -g root -m 0755 /etc/sourcerudder/release
-sudo install -m 0755 /opt/sourcerudder/releases/<previous>/sourcerudder \
+sudo install -m 0755 /opt/sourcerudder/releases/<anterior>/sourcerudder \
   /opt/sourcerudder/bin/sourcerudder
-sudo install -m 0644 /opt/sourcerudder/releases/<previous>/BINARY_SHA256 \
+sudo install -m 0644 /opt/sourcerudder/releases/<anterior>/BINARY_SHA256 \
   /etc/sourcerudder/release/BINARY_SHA256
-sudo install -m 0644 /opt/sourcerudder/releases/<previous>/sourcerudder.service \
+sudo install -m 0644 /opt/sourcerudder/releases/<anterior>/sourcerudder.service \
   /etc/systemd/system/sourcerudder.service
-sudo install -m 0644 /opt/sourcerudder/releases/<previous>/VERSION \
+sudo install -m 0644 /opt/sourcerudder/releases/<anterior>/VERSION \
   /opt/sourcerudder/VERSION
-sudo install -m 0644 /opt/sourcerudder/releases/<previous>/IMAGE \
+sudo install -m 0644 /opt/sourcerudder/releases/<anterior>/IMAGE \
   /opt/sourcerudder/IMAGE
 sudo systemctl daemon-reload
 sudo systemctl start sourcerudder
 sudo systemctl status sourcerudder
 ```
 
-Verify the archive's GitHub attestation before installation. The binary,
-root-owned `BINARY_SHA256`, unit, `VERSION`, and `IMAGE` must come from the same
-release bundle. A mismatch must fail closed rather than run an unknown binary or
-image.
+Verifique la attestation de GitHub del archivo antes de instalarlo. El binario,
+el `BINARY_SHA256` propiedad de root, la unidad, `VERSION` e `IMAGE` deben
+provenir del mismo bundle de release. Una diferencia debe fallar de forma
+cerrada en lugar de ejecutar un binario o una imagen desconocidos.
 
-## Git Reconciliation
+## Reconciliación Git
 
-Prefer a reviewed `git revert` over rewriting published history:
+Prefiera un `git revert` revisado antes que reescribir historial publicado:
 
 ```bash
 git log --first-parent --oneline -20 main
-git show --stat <offending-merge-sha>
-git revert --no-edit -m 1 <offending-merge-sha>
+git show --stat <sha-del-merge-defectuoso>
+git revert --no-edit -m 1 <sha-del-merge-defectuoso>
 bash scripts/release-gate.sh
 ```
 
-Follow the repository's normal protected-branch and review process. Do not push
-directly to `main` merely because an incident rollback occurred.
+Siga el proceso normal de ramas protegidas y revisión. No haga push directo a
+`main` sólo porque ocurrió una reversión operativa.
 
-## Completion Checklist
+## Checklist de Finalización
 
-- The running binary and image digest match the selected previous release.
-- Health, authenticated MCP, metrics, and representative searches pass.
-- Kubernetes or systemd state matches the repository declaration.
-- The rollback commit and incident record identify the failed and restored
-  versions without exposing credentials.
-- Monitoring confirms normal error rate, latency, and resource consumption.
+- El binario activo y el digest coinciden con la release anterior elegida.
+- Salud, MCP autenticado, métricas y búsquedas representativas pasan.
+- El estado de Kubernetes o systemd coincide con lo declarado en el repositorio.
+- El commit y registro del incidente identifican versiones defectuosa y
+  restaurada sin exponer credenciales.
+- El monitoreo confirma tasas de error, latencia y consumo normales.

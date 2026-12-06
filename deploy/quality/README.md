@@ -1,66 +1,54 @@
-[English](README.md) | [Español](README.es.md)
+[Español](README.md) | [English](README.en.md)
 
-# SourceRudder 2.0 local live-search baseline
+# Línea base local de búsquedas en vivo de SourceRudder 2.0
 
-SourceRudder 2.0 is **unreleased**. This isolated quality workflow collects reviewable live-search evidence; it is not a production deployment or an automatic relevance grade.
+SourceRudder 2.0 está **sin publicar**. Este flujo de calidad aislado recopila evidencia revisable de búsquedas en vivo; no es un despliegue de producción ni una calificación automática de relevancia.
 
-Inspect the fixed nine-case manifest before any live run:
+Inspeccione el manifiesto fijo de nueve casos antes de cualquier ejecución en vivo:
 
 ```bash
 python3 scripts/quality/live_baseline.py manifest
 ```
 
-Run the isolated baseline and write evidence outside the repository:
+Ejecute la línea base aislada y escriba evidencia fuera del repositorio:
 
 ```bash
 python3 scripts/quality/live_baseline.py run --output /tmp/sourcerudder-quality/baseline.json
 ```
 
-To warm the first manifest case for a specific tool while retaining all 27
-initial calls, pass `--warm-tool`; the default remains `search_web`:
+Para precalentar el primer caso del manifiesto para una herramienta específica y conservar las 27 llamadas iniciales, use `--warm-tool`; el valor predeterminado sigue siendo `search_web`:
 
 ```bash
 python3 scripts/quality/live_baseline.py run --warm-tool search_reddit --output /tmp/sourcerudder-quality/reddit.json
 ```
 
-The runner generates an in-memory local auth token, refuses pre-existing
-`sourcerudder-quality` resources, then starts and removes only that project. It
-never grades relevance automatically: URLs are preserved and only snippets are
-bounded. Partial responses are evidence, not automatic failures.
+El ejecutor genera un token de autenticación local en memoria, rechaza recursos `sourcerudder-quality` preexistentes y luego inicia y elimina solamente ese proyecto. Nunca califica la relevancia automáticamente: preserva URL y solo acota snippets. Las respuestas parciales son evidencia, no fallos automáticos.
 
-The JSON report is written even when startup, execution, or cleanup fails. The
-runner exits non-zero for lifecycle, transport, protocol, or cleanup failures;
-provider fallback, partial results, and unavailable optional capabilities remain
-reviewable evidence. Error text is token-redacted, response bodies are capped at
-2 MiB, and source identity records hashes plus an untracked-file count without
-recording local filenames or contents.
+El informe JSON se escribe aun si fallan el inicio, la ejecución o la limpieza. El ejecutor termina con código distinto de cero ante fallos de ciclo de vida, transporte, protocolo o limpieza; el fallback del proveedor, los resultados parciales y las capacidades opcionales no disponibles permanecen como evidencia revisable. El texto de error se redacta por token, los cuerpos de respuesta se limitan a 2 MiB y la identidad de la fuente registra hashes más un recuento de archivos no rastreados sin guardar nombres ni contenido locales.
 
-The normal bridge intentionally gives both services public egress for direct
-Reddit and StackOverflow calls; it does not claim LAN blocking. It mounts no
-production configuration and makes no production probe. This baseline uses the
-pinned release's default SearXNG settings, not a proven production configuration.
-The pinned amd64 image is `2026.9.3-a1144dda3@sha256:0b8a200aaa0ec63e6595e18816c19f12d0b9d38326b9fc4123fc1fa80a438776`.
-Docker Hub's official tags API reported that tag and digest on 2026-09-05.
+El bridge normal da intencionalmente a ambos servicios salida pública para llamadas directas a Reddit y StackOverflow; no afirma bloquear la LAN. No monta configuración de producción ni realiza probes de producción. Esta línea base usa la configuración predeterminada de SearXNG del release fijado, no una configuración de producción probada. La imagen amd64 fijada es `2026.9.3-a1144dda3@sha256:0b8a200aaa0ec63e6595e18816c19f12d0b9d38326b9fc4123fc1fa80a438776`.
+La API oficial de tags de Docker Hub informó esa etiqueta y digest el 2026-09-05.
 
-## Search-result cost and quality corpus
+## Corpus de costo y calidad de resultados de búsqueda
 
-`scripts/quality/measure_corpus.py` measures what each search response costs and
-whether its top results are good, so a change (for example the compact format or
-result-set paging) can be compared with the code before it. The fixed corpus is
-`scripts/quality/corpus/search_quality.json`: 20 cases over `search_web`,
-`search_github`, `search_stackoverflow`, `search_npm`, `search_pypi`,
-`search_doc_oficial` and `search_news`. Each case has `arguments`, a `k` and
-`expect_any` URL substrings; it counts as a hit when any of the top `k` result
-URLs contains one (case-insensitive). Expectations are human-auditable; the news
-cases are volatile, so audit a miss before treating it as a regression.
+`scripts/quality/measure_corpus.py` mide cuánto cuesta cada respuesta de búsqueda
+y si sus primeros resultados son buenos, para comparar un cambio (por ejemplo el
+formato compacto o la paginación de result sets) con el código anterior. El
+corpus fijo es `scripts/quality/corpus/search_quality.json`: 20 casos sobre
+`search_web`, `search_github`, `search_stackoverflow`, `search_npm`,
+`search_pypi`, `search_doc_oficial` y `search_news`. Cada caso tiene `arguments`,
+un `k` y subcadenas de URL en `expect_any`; cuenta como acierto si alguna de las
+primeras `k` URLs la contiene (sin distinguir mayúsculas). Las expectativas son
+auditables por una persona; los casos de noticias son volátiles, así que revise
+un fallo antes de tratarlo como regresión.
 
 ```bash
 python3 scripts/quality/measure_corpus.py validate
 ```
 
-The runner reuses the loopback-only transport of `live_baseline.py` and needs a
-stack that is already running with a key you choose. Never put the key in a
-file or in a report; the evidence files do not contain it.
+El runner reutiliza el transporte solo-loopback de `live_baseline.py` y necesita
+un stack ya levantado con una clave que usted elige. Nunca guarde la clave en un
+archivo ni en un reporte; los archivos de evidencia no la contienen.
 
 ```bash
 export SOURCERUDDER_QUALITY_AUTH_KEY="$(openssl rand -hex 32)"
@@ -71,14 +59,15 @@ docker compose -f deploy/quality/docker-compose.yml --project-name sourcerudder-
 python3 scripts/quality/measure_corpus.py compare /tmp/sourcerudder-quality/before.json /tmp/sourcerudder-quality/after.json
 ```
 
-Do not run it while `live_baseline.py run` is active: both use project
-`sourcerudder-quality` and port 18080. Per case the evidence records the bytes of
-the model-visible text, a token **estimate** (`ceil(characters / 4)`, not a real
-tokenizer), latency, result count, partial/warnings/errors, hit@K and the rank of
-the first hit. `--repeat N` repeats each call; latency and quality come from the
-first (cold) call because later calls may be served from cache. With
-`--format compact` results are parsed from `<n>. <title> | <url> ...` lines, and
-`warning:`/`error:`/`partial: true` lines. `compare` reports total and median
-bytes and tokens, p50/p95 latency (nearest rank), hit@K rate and mean first-hit
-rank, and exits 1 when the hit@K rate drops (quality first), 0 otherwise, 2 on
-unusable input.
+No lo ejecute mientras corre `live_baseline.py run`: ambos usan el proyecto
+`sourcerudder-quality` y el puerto 18080. Por caso, la evidencia registra los
+bytes del texto visible para el modelo, una **estimación** de tokens
+(`ceil(caracteres / 4)`, no un tokenizador real), la latencia, la cantidad de
+resultados, partial/warnings/errors, hit@K y la posición del primer acierto.
+`--repeat N` repite cada llamada; la latencia y la calidad salen de la primera
+llamada (en frío) porque las siguientes pueden venir de la caché. Con
+`--format compact` los resultados se leen de las líneas `<n>. <título> | <url> ...`
+y de las líneas `warning:`/`error:`/`partial: true`. `compare` informa bytes y
+tokens totales y medianos, latencia p50/p95 (rango más cercano), tasa de hit@K y
+posición media del primer acierto, y sale con 1 si la tasa de hit@K baja (la
+calidad primero), 0 en otro caso y 2 si la entrada no sirve.
